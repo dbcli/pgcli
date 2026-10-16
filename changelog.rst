@@ -9,6 +9,16 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* A second Ctrl-C while a query is being cancelled no longer leaves the
+  connection stuck. psycopg answers Ctrl-C by cancelling the query and then
+  reading the server's reply; another Ctrl-C during that cleanup, easy over an
+  SSH tunnel where it takes a round trip or two, cut it short, so the cancel
+  could be lost, the query kept running on the server and every later
+  statement failed with ``another command is already in progress``. After a
+  cancelled query pgcli now checks the connection: if it is still busy it
+  cancels again and reads the reply, and if the server does not answer within
+  5 seconds, or yet another Ctrl-C arrives, it cancels and closes the
+  connection so the next statement reconnects.
 
 Internal:
 ----------
