@@ -98,6 +98,7 @@ def test_generate_alias_can_use_alias_map(table_name, alias_map, alias):
     ],
 )
 def test_pgcompleter_alias_uses_configured_alias_map(table_name, alias_map, alias, tmp_path):
+    # A plain file: Windows cannot reopen an open NamedTemporaryFile by name.
     alias_map_file = tmp_path / "alias_map.json"
     alias_map_file.write_text(json.dumps(alias_map))
     completer = pgcompleter.PGCompleter(

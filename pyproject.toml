@@ -157,7 +157,8 @@ commands = [
     ["coverage", "run", "-m", "pytest", "-v", "tests"],
     ["coverage", "report", "-m"],
 ]
-pass_env = ["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PYTHONIOENCODING"]
+# USERNAME is read by getpass.getuser() on Windows, which has no pwd module
+pass_env = ["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PYTHONIOENCODING", "USERNAME"]
 set_env = { PYTHONIOENCODING = "utf-8" }
 
 [tool.tox.env.style]
