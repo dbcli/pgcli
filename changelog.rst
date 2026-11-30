@@ -27,6 +27,8 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Double single quotes in values written by ``\T sql-insert`` and
+  ``sql-update``, so a value like ``O'Brien`` gives valid SQL.
 
 Internal:
 ---------
