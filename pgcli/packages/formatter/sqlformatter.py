@@ -20,7 +20,7 @@ def escape_for_sql_statement(value):
     if isinstance(value, bytes):
         return f"X'{value.hex()}'"
 
-    return "'{}'".format(value)
+    return "'{}'".format(str(value).replace("'", "''"))
 
 
 def adapter(data, headers, table_format=None, **kwargs):
