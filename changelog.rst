@@ -16,6 +16,8 @@ Bug fixes:
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Quote the schema and the table separately in ``\T sql-insert`` and
+  ``sql-update`` output, so ``public.people`` gives ``"public"."people"``.
 
 Internal:
 ---------

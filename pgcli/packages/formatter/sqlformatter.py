@@ -28,14 +28,14 @@ def adapter(data, headers, table_format=None, **kwargs):
     if len(tables) > 0:
         table = tables[0]
         if table[0]:
-            table_name = "{}.{}".format(*table[:2])
+            table_name = '"{}"."{}"'.format(*table[:2])
         else:
-            table_name = table[1]
+            table_name = '"{}"'.format(table[1])
     else:
-        table_name = "DUAL"
+        table_name = '"DUAL"'
     if table_format == "sql-insert":
         h = '", "'.join(headers)
-        yield 'INSERT INTO "{}" ("{}") VALUES'.format(table_name, h)
+        yield 'INSERT INTO {} ("{}") VALUES'.format(table_name, h)
         prefix = "  "
         for d in data:
             values = ", ".join(escape_for_sql_statement(v) for i, v in enumerate(d))
@@ -49,7 +49,7 @@ def adapter(data, headers, table_format=None, **kwargs):
         if len(s) > 2:
             keys = int(s[-1])
         for d in data:
-            yield 'UPDATE "{}" SET'.format(table_name)
+            yield "UPDATE {} SET".format(table_name)
             prefix = "  "
             for i, v in enumerate(d[keys:], keys):
                 yield '{}"{}" = {}'.format(prefix, headers[i], escape_for_sql_statement(v))
