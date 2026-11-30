@@ -16,6 +16,8 @@ Bug fixes:
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Double single quotes in values written by ``\T sql-insert`` and
+  ``sql-update``, so a value like ``O'Brien`` gives valid SQL.
 
 Internal:
 ---------

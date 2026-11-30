@@ -24,6 +24,10 @@ def test_escape_for_sql_statement_str():
     assert escaped_bytes == "'example str'"
 
 
+def test_escape_for_sql_statement_str_with_quote():
+    assert escape_for_sql_statement("O'Brien") == "'O''Brien'"
+
+
 def test_output_sql_insert():
     global formatter
     formatter = TabularOutputFormatter
