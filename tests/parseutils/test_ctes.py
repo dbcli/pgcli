@@ -135,3 +135,13 @@ def test_multiple_cte_extraction():
         ("x", ("abc", "def"), start1, stop1),
         ("y", ("ghi", "jkl"), start2, stop2),
     )
+
+
+def test_recursive_cte_extraction():
+    sql = "WITH RECURSIVE a AS (SELECT abc FROM xxx) SELECT * FROM a"
+    start_pos = len("WITH RECURSIVE a AS ")
+    stop_pos = len("WITH RECURSIVE a AS (SELECT abc FROM xxx)")
+    ctes, remainder = extract_ctes(sql)
+
+    assert tuple(ctes) == (("a", ("abc",), start_pos, stop_pos),)
+    assert remainder.strip() == "SELECT * FROM a"
