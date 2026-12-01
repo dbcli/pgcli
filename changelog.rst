@@ -16,6 +16,8 @@ Bug fixes:
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Suggest the columns of CTEs declared with ``WITH RECURSIVE``, which were
+  not recognized as CTEs at all.
 
 Internal:
 ---------
