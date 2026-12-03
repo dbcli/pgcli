@@ -152,11 +152,7 @@ class PGExecute:
         LEFT JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid)
         JOIN v ON (c.oid = v.v_oid)"""
 
-    function_definition_query = """
-        WITH f AS
-            (SELECT %s::pg_catalog.regproc::pg_catalog.oid AS f_oid)
-        SELECT pg_catalog.pg_get_functiondef(f.f_oid)
-        FROM f"""
+    function_definition_query = psycopg.sql.SQL("SELECT pg_catalog.pg_get_functiondef(%s::pg_catalog.{}::pg_catalog.oid)")
 
     def __init__(
         self,
@@ -531,13 +527,16 @@ class PGExecute:
     def function_definition(self, spec):
         """Returns the SQL defining functions described by `spec`"""
 
+        lookup_type = "regprocedure" if spec.rstrip().endswith(")") else "regproc"
+        sql = self.function_definition_query.format(psycopg.sql.Identifier(lookup_type))
         with self.conn.cursor() as cur:
-            sql = self.function_definition_query
             _logger.debug("Function Definition Query. sql: %r\nspec: %r", sql, spec)
             try:
                 cur.execute(sql, (spec,))
                 result = cur.fetchone()
                 return result[0]
+            except psycopg.errors.AmbiguousFunction:
+                raise
             except psycopg.ProgrammingError:
                 raise RuntimeError(f"Function {spec} does not exist.")
 
