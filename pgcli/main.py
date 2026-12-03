@@ -926,10 +926,12 @@ class PGCli:
                 query = special.get_editor_query(text) or self.get_last_query()
             else:  # \ev or \ef
                 filename = None
-                spec = text.split()[1]
                 if editor_command == "\\ev":
-                    query = self.pgexecute.view_definition(spec)
+                    query = self.pgexecute.view_definition(text.split()[1])
                 elif editor_command == "\\ef":
+                    spec = text.strip().split(maxsplit=1)[1]
+                    # The optional editor line number is not part of the function signature.
+                    spec = re.sub(r"\s+[0-9]+$", "", spec)
                     query = self.pgexecute.function_definition(spec)
             sql, message = special.open_external_editor(filename, sql=query, editor=get_editor())
             if message:
