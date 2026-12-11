@@ -1328,17 +1328,22 @@ class PGCli:
 
     def _should_limit_output(self, sql, cur):
         """returns True if the output should be truncated, False otherwise."""
-        if self.explain_mode:
-            return False
-        if not is_select(sql):
+        if self.explain_mode or not sql or not self.row_limit or not cur:
             return False
 
-        return not self._has_limit(sql) and self.row_limit != 0 and cur and cur.rowcount > self.row_limit
-
-    def _has_limit(self, sql):
-        if not sql:
+        statements = sqlparse.parse(sql)
+        if not statements:
             return False
-        return any(token.match(sqlparse_tokens.Keyword, "LIMIT") for statement in sqlparse.parse(sql) for token in statement.flatten())
+
+        statement = statements[0]
+        command = statement.token_first(skip_cm=True)
+        if command and command.match(sqlparse_tokens.Keyword.CTE, "WITH"):
+            _, command = statement.token_next_by(t=sqlparse_tokens.Keyword.DML)
+
+        if not command or not command.match(sqlparse_tokens.Keyword.DML, "SELECT"):
+            return False
+
+        return cur.rowcount > self.row_limit and not any(token.match(sqlparse_tokens.Keyword, "LIMIT") for token in statement.tokens)
 
     def _limit_output(self, cur):
         limit = min(self.row_limit, cur.rowcount)
@@ -2082,13 +2087,6 @@ def is_mutating(status):
 
     mutating = {"insert", "update", "delete"}
     return status.split(None, 1)[0].lower() in mutating
-
-
-def is_select(status):
-    """Returns true if the first word in status is 'select'."""
-    if not status:
-        return False
-    return status.split(None, 1)[0].lower() == "select"
 
 
 def diagnostic_output(diagnostic: Diagnostic) -> str:
