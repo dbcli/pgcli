@@ -16,6 +16,8 @@ Bug fixes:
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Apply the configured row limit to SELECT queries with subqueries or CTEs
+  unless the outer query has an explicit LIMIT.
 
 Internal:
 ---------
