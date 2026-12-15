@@ -3,6 +3,8 @@ Upcoming
 
 Features:
 ---------
+* Add ``\\cd`` and ``\\ls`` filesystem commands, with path completion for
+  filesystem-aware commands including ``\\e``, ``\\i``, ``\\log-file``, and ``\\o``.
 * Add a ``\service`` prompt token for connections made using ``service=...``
   or ``PGSERVICE``. For example, set ``prompt = '\service> '``.
 * Add psql's ``\crosstabview [colV [colH [colD [sortcolH]]]]``: run the query
@@ -12,6 +14,27 @@ Features:
   orders the columns by an integer column, and a bare ``\crosstabview`` re-runs
   the last query. The errors match psql's
   ([issue 1378](https://github.com/dbcli/pgcli/issues/1378)).
+
+Bug fixes:
+----------
+* Display database errors from ``\ef`` and ``\ev`` without exiting the
+  interactive session, allowing recovery from an aborted transaction.
+* Fix the development setup instructions to activate the ``.venv`` directory
+  created by ``uv venv``.
+* Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
+  locale encoding, which made non-ASCII aliases fail on Windows.
+
+Internal:
+---------
+* Add a "Before Opening a Pull Request" section to the development guide,
+  and a matching item to the pull request checklist.
+* Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
+  output by display width, so a header of wide characters like ``配列`` lines
+  up; ``test_format_array_output_expanded`` had the old misalignment written
+  down and fails with it.
+* CI refreshes the apt lists before installing pgbouncer: with the stale
+  lists of an older runner image, ``libevent`` gave a 404 and every job
+  failed.
 
 4.7.1 (2026-09-20)
 ==================
