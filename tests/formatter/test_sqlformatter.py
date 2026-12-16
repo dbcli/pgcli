@@ -65,6 +65,13 @@ def test_output_sql_insert():
     assert expected == output_list
 
 
+def test_output_sql_insert_quotes_schema_and_table_apart():
+    register_new_formatter(TabularOutputFormatter)
+    TabularOutputFormatter.query = "SELECT id FROM public.people;"
+    output = list(adapter([[1]], ["id"], table_format="sql-insert"))
+    assert output[0] == 'INSERT INTO "public"."people" ("id") VALUES'
+
+
 def test_output_sql_update():
     global formatter
     formatter = TabularOutputFormatter
