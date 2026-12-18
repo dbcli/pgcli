@@ -23,6 +23,9 @@ Bug fixes:
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
+  ``numeric`` or ``float`` column and no ``float`` format is configured. The
+  headers are now kept until every preprocessor has run and dropped last.
 
 Internal:
 ---------

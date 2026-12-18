@@ -2191,6 +2191,9 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
 
         return data, headers
 
+    def hide_headers(data, headers, **_):
+        return data, []
+
     def format_status(cur, status):
         # redshift does not return rowcount as part of status.
         # See https://github.com/dbcli/pgcli/issues/1320
@@ -2219,6 +2222,11 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
     if settings.column_date_formats:
         output_kwargs["preprocessors"] += (format_timestamps,)
 
+    if settings.tuples_only:
+        # Preprocessors such as align_decimals size their state by the number
+        # of headers, so the headers have to stay until they have all run.
+        output_kwargs["preprocessors"] += (hide_headers,)
+
     if table_format == "csv":
         # The default CSV dialect is "excel" which is not handling newline values correctly
         # Nevertheless, we want to keep on using "excel" on Windows since it uses '\r\n'
@@ -2232,7 +2240,7 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
         output.append(title)
 
     if cur:
-        headers = [] if settings.tuples_only else [case_function(x) for x in headers]
+        headers = [case_function(x) for x in headers]
         if max_width is not None:
             cur = list(cur)
         column_types = None
@@ -2253,7 +2261,7 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
             formatted = iter(formatted.splitlines())
         first_line = next(formatted)
         formatted = itertools.chain([first_line], formatted)
-        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line)) > max_width and headers:
+        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line)) > max_width and not settings.tuples_only:
             formatted = formatter.format_output(
                 cur,
                 headers,
