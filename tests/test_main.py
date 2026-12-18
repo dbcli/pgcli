@@ -28,6 +28,7 @@ from pgcli.main import (
 )
 from pgcli.pgexecute import PGExecute
 from psycopg.conninfo import conninfo_to_dict
+from psycopg.errors import AmbiguousFunction
 from psycopg.pq import TransactionStatus
 from pgspecial.main import PAGER_OFF, PAGER_LONG_OUTPUT, PAGER_ALWAYS
 from utils import dbtest, run
@@ -655,6 +656,42 @@ def test_file_mode_runs_statements(tmpdir):
             cli.run_cli()
     assert e.value.code == 0
     mock_exec.assert_called_once_with("select 1;\nselect 2;")
+
+
+@dbtest
+def test_edit_function_by_signature(executor, tmpdir):
+    executor.conn.execute("""
+        CREATE FUNCTION example(integer) RETURNS text
+            LANGUAGE sql AS $$ SELECT 'integer overload'::text $$;
+        CREATE FUNCTION example(text, double precision) RETURNS text
+            LANGUAGE sql AS $$ SELECT 'text overload'::text $$;
+        CREATE FUNCTION example_unique() RETURNS text
+            LANGUAGE sql AS $$ SELECT 'unique function'::text $$;
+        CREATE FUNCTION "example (quoted)"() RETURNS text
+            LANGUAGE sql AS $$ SELECT 'quoted function'::text $$;
+    """)
+    cli = PGCli(pgexecute=executor, pgclirc_file=str(tmpdir.join("rcfile")))
+    cli.prompt_app = mock.Mock()
+    cli.prompt_app.prompt.return_value = "SELECT 1"
+
+    with mock.patch("pgcli.main.special.open_external_editor", return_value=("", None)) as editor:
+        for spec, body in (
+            ("example(integer)", "integer overload"),
+            ("public.example(text, double precision)", "text overload"),
+            ("example(integer) 3", "integer overload"),
+            ("example_unique()", "unique function"),
+            ("example_unique", "unique function"),
+            ('"example (quoted)"', "quoted function"),
+        ):
+            assert cli.handle_editor_command(r"\ef " + spec) == "SELECT 1"
+            assert body in editor.call_args.kwargs["sql"]
+
+        editor.reset_mock()
+        with pytest.raises(AmbiguousFunction, match="more than one function named"):
+            cli.handle_editor_command(r"\ef example")
+        with pytest.raises(RuntimeError, match="does not exist"):
+            cli.handle_editor_command(r"\ef example(uuid)")
+        editor.assert_not_called()
 
 
 @dbtest
