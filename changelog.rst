@@ -26,6 +26,8 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Read and write the casing file and the log file as UTF-8 instead of the
+  locale encoding, which broke non-ASCII identifiers and queries on Windows.
 
 Internal:
 ---------
