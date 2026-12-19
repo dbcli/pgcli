@@ -26,6 +26,8 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Suggest the columns of CTEs declared with ``WITH RECURSIVE``, which were
+  not recognized as CTEs at all.
 
 Internal:
 ---------
