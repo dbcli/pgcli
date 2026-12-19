@@ -84,6 +84,16 @@ def test_simple_cte_extraction():
     assert remainder.strip() == "SELECT * FROM a"
 
 
+def test_cte_extraction_with_column_list():
+    sql = "WITH a(b, c) AS (SELECT x, y FROM xxx) SELECT * FROM a"
+    start_pos = len("WITH a(b, c) AS ")
+    stop_pos = len("WITH a(b, c) AS (SELECT x, y FROM xxx)")
+    ctes, remainder = extract_ctes(sql)
+
+    assert tuple(ctes) == (("a", ("b", "c"), start_pos, stop_pos),)
+    assert remainder.strip() == "SELECT * FROM a"
+
+
 def test_cte_extraction_around_comments():
     sql = """--blah blah blah
             WITH a AS (SELECT abc def FROM x)

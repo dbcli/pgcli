@@ -1,7 +1,7 @@
 import sqlparse
 from sqlparse import parse
 from sqlparse.tokens import Keyword, CTE, DML
-from sqlparse.sql import Identifier, IdentifierList, Parenthesis
+from sqlparse.sql import Function, Identifier, IdentifierList, Parenthesis
 from collections import namedtuple
 from .meta import TableMetadata, ColumnMetadata
 
@@ -108,7 +108,11 @@ def get_cte_from_token(tok, pos0):
     cte_len = len(str(parens))  # includes parens
     stop_pos = start_pos + cte_len
 
-    column_names = extract_column_names(parens)
+    _, func = tok.token_next_by(i=Function)
+    if func:
+        column_names = tuple(t.get_name() for t in func.get_parameters())
+    else:
+        column_names = extract_column_names(parens)
 
     return TableExpression(cte_name, column_names, start_pos, stop_pos)
 
