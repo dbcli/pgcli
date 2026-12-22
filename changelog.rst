@@ -10,20 +10,35 @@ Features:
 
 Bug fixes:
 ----------
-* Fix ``NoneType`` crash when completing functions with unnamed (variadic) arguments (#1204).
+* Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
+  leaving the connection stuck: every later query failed with "another command
+  is already in progress" and quitting asked about an ongoing transaction.
+  The COPY is now ended cleanly and the error suggests ``\copy`` instead
+  ([issue 1505](https://github.com/dbcli/pgcli/issues/1505)). Outside a
+  transaction, a ``COPY ... TO STDOUT`` is cancelled first, so the error does
+  not wait for the whole result to be read.
 * Display database errors from ``\ef`` and ``\ev`` without exiting the
   interactive session, allowing recovery from an aborted transaction.
+* Fix ``NoneType`` crash when completing functions with unnamed (variadic) arguments (#1204).
 * Fix the development setup instructions to activate the ``.venv`` directory
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
   locale encoding, which made non-ASCII aliases fail on Windows.
+* Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
+  ``numeric`` or ``float`` column and no ``float`` format is configured. The
+  headers are now kept until every preprocessor has run and dropped last.
 
 Internal:
 ---------
+* Add a "Before Opening a Pull Request" section to the development guide,
+  and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
   output by display width, so a header of wide characters like ``配列`` lines
   up; ``test_format_array_output_expanded`` had the old misalignment written
   down and fails with it.
+* CI refreshes the apt lists before installing pgbouncer: with the stale
+  lists of an older runner image, ``libevent`` gave a 404 and every job
+  failed.
 
 4.7.1 (2026-09-20)
 ==================
