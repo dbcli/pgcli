@@ -39,6 +39,7 @@ Internal:
 * CI refreshes the apt lists before installing pgbouncer: with the stale
   lists of an older runner image, ``libevent`` gave a 404 and every job
   failed.
+* Add openSUSE Tumbleweed install command to the README.
 
 4.7.1 (2026-09-20)
 ==================
