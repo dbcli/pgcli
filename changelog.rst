@@ -19,6 +19,7 @@ Bug fixes:
   not wait for the whole result to be read.
 * Display database errors from ``\ef`` and ``\ev`` without exiting the
   interactive session, allowing recovery from an aborted transaction.
+* Fix ``NoneType`` crash when completing functions with unnamed (variadic) arguments (#1204).
 * Fix the development setup instructions to activate the ``.venv`` directory
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
