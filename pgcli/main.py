@@ -2210,7 +2210,7 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
         "integer_format": settings.dcmlfmt,
         "float_format": settings.floatfmt,
         "column_date_formats": settings.column_date_formats,
-        "preprocessors": (format_numbers, format_arrays),
+        "preprocessors": (format_numbers,),
         "disable_numparse": True,
         "preserve_whitespace": True,
         "style": settings.style_output,
@@ -2221,6 +2221,9 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
 
     if settings.column_date_formats:
         output_kwargs["preprocessors"] += (format_timestamps,)
+
+    # Arrays are always shown in Postgres format, whatever the data formats are.
+    output_kwargs["preprocessors"] += (format_arrays,)
 
     if settings.tuples_only:
         # Preprocessors such as align_decimals size their state by the number

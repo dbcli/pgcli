@@ -29,6 +29,9 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Show array columns in Postgres format (``{a,b}``) with the default
+  settings. They were shown as Python lists (``['a', 'b']``) unless a
+  ``float`` format was set in ``[data_formats]``.
 
 Internal:
 ---------
