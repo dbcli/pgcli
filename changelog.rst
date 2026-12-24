@@ -17,6 +17,8 @@ Bug fixes:
   ([issue 1505](https://github.com/dbcli/pgcli/issues/1505)). Outside a
   transaction, a ``COPY ... TO STDOUT`` is cancelled first, so the error does
   not wait for the whole result to be read.
+* Use the column list declared on a CTE, as in ``WITH t(a, b) AS (...)``,
+  when suggesting its columns instead of the names from its query.
 * Display database errors from ``\ef`` and ``\ev`` without exiting the
   interactive session, allowing recovery from an aborted transaction.
 * Fix ``NoneType`` crash when completing functions with unnamed (variadic) arguments (#1204).
