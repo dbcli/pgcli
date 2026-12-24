@@ -29,6 +29,8 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Quote the schema and the table separately in ``\T sql-insert`` and
+  ``sql-update`` output, so ``public.people`` gives ``"public"."people"``.
 
 Internal:
 ---------
