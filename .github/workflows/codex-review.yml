@@ -1,7 +1,7 @@
 name: Codex Review
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, labeled, reopened, ready_for_review]
     paths-ignore:
       - '**.md'
@@ -19,7 +19,7 @@ on:
 
 jobs:
   codex-review:
-    if: github.event.pull_request.draft == false || (github.event.action == 'labeled' && contains(github.event.pull_request.labels.*.name, 'codex'))
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.draft == false || (github.event.action == 'labeled' && contains(github.event.pull_request.labels.*.name, 'codex')))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,14 +33,17 @@ jobs:
           ref: refs/pull/${{ github.event.pull_request.number }}/merge
 
       - name: Fetch base and head refs
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           git fetch --no-tags origin \
-            ${{ github.event.pull_request.base.ref }} \
-            +refs/pull/${{ github.event.pull_request.number }}/head
+            "$BASE_REF" \
+            "+refs/pull/$PR_NUMBER/head"
 
       - name: Run Codex review
         id: run_codex
-        uses: openai/codex-action@v1
+        uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
         env:
           # Use env variables to handle untrusted metadata safely
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -75,7 +78,7 @@ jobs:
 
     steps:
       - name: Post Codex review as PR comment
-        uses: actions/github-script@v8
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           CODEX_FINAL_MESSAGE: |
             ${{ format('## Codex Review
