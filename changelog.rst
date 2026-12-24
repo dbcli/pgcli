@@ -10,6 +10,10 @@ Features:
 
 Bug fixes:
 ----------
+* Ask for confirmation before running a destructive statement that starts
+  with ``WITH``, such as ``WITH x AS (...) DELETE FROM t`` or
+  ``WITH d AS (DELETE FROM t RETURNING *) SELECT * FROM d``. These ran without
+  the destructive warning.
 * Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
   leaving the connection stuck: every later query failed with "another command
   is already in progress" and quitting asked about an ongoing transaction.
