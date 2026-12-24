@@ -321,6 +321,14 @@ def test_is_destructive_unconditional_update_string_literal(sql, expected):
         ("insert", ["insert"]),
         ("drop,alter,delete", ["drop", "alter", "delete"]),
         (["drop", "alter", "delete"], ["drop", "alter", "delete"]),
+        # pgcli 3.0 wrote "destructive_warning = True" into new config files.
+        ("True", ALL_KEYWORDS),
+        (["True"], ALL_KEYWORDS),
+        (["False"], []),
+        ("All", ALL_KEYWORDS),
+        ("Moderate", BASE_KEYWORDS),
+        ("drop, delete", ["drop", "delete"]),
+        ("DROP,Delete", ["drop", "delete"]),
     ],
 )
 def test_parse_destructive_warning(warning_level, expected):
