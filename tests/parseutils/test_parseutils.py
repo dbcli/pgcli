@@ -307,6 +307,34 @@ def test_is_destructive_unconditional_update_string_literal(sql, expected):
 
 
 @pytest.mark.parametrize(
+    ("sql", "keywords", "expected"),
+    [
+        # The main statement of a WITH query can modify data.
+        ("with x as (select 1) delete from t", ALL_KEYWORDS, True),
+        ("WITH RECURSIVE x AS (SELECT 1) DELETE FROM t", ALL_KEYWORDS, True),
+        ("with x as (select 1) update t set c = 1 where id = 1", ALL_KEYWORDS, True),
+        ("with x as (select 1) update t set c = 1 where id = 1", BASE_KEYWORDS, False),
+        ("with x as (select 1) update t set c = 1", BASE_KEYWORDS, True),
+        ("with x as (select 1) insert into t select * from x", ["insert"], True),
+        # So can a common table expression.
+        ("with d as (delete from t returning *) select * from d", ALL_KEYWORDS, True),
+        ("with a as (select 1), d as (delete from t returning *) select * from d", ALL_KEYWORDS, True),
+        ("with u as (update t set c = 1 returning *) select * from u", BASE_KEYWORDS, True),
+        ("with u as (update t set c = 1 where id = 1 returning *) select * from u", BASE_KEYWORDS, False),
+        ("with d as materialized (delete from t returning *) select * from d", ALL_KEYWORDS, True),
+        ("with d as not materialized (delete from t returning *) select * from d", ALL_KEYWORDS, True),
+        ("with d(a) as (delete from t returning a) select * from d", ALL_KEYWORDS, True),
+        # A WITH query that only reads is not destructive.
+        ("with x as (select 1) select * from x", ALL_KEYWORDS, False),
+        ("with x as (select 1) select * from t for update", ALL_KEYWORDS, False),
+        ("with x as (select 'delete') select * from x", ALL_KEYWORDS, False),
+    ],
+)
+def test_is_destructive_with_query(sql, keywords, expected):
+    assert is_destructive(sql, keywords) == expected
+
+
+@pytest.mark.parametrize(
     ("warning_level", "expected"),
     [
         ("true", ALL_KEYWORDS),
