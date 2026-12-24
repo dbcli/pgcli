@@ -59,9 +59,10 @@ def parse_destructive_warning(warning_level):
         return []
 
     if not isinstance(warning_level, list):
-        if "," in warning_level:
-            return warning_level.split(",")
-        warning_level = [warning_level]
+        warning_level = warning_level.split(",")
+    # Old config files say "destructive_warning = True", and keywords are
+    # often written in upper case or with a space after the comma.
+    warning_level = [level.strip().lower() for level in warning_level]
 
     return {
         "true": ALL_KEYWORDS,

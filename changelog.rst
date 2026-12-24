@@ -10,6 +10,10 @@ Features:
 
 Bug fixes:
 ----------
+* Keep the destructive warning on for config files that still say
+  ``destructive_warning = True``, as written by pgcli 3.0. The value was
+  matched case-sensitively, so ``True`` turned every warning off. Values such
+  as ``All`` and ``drop, delete`` (with a space) now work too.
 * Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
   leaving the connection stuck: every later query failed with "another command
   is already in progress" and quitting asked about an ongoing transaction.
