@@ -1,3 +1,4 @@
+from decimal import Decimal
 from unittest.mock import patch
 
 from click.testing import CliRunner
@@ -67,3 +68,16 @@ def test_tuples_only_wins_over_expanded_output():
     output = list(format_output("Title", [(1, "one")], ["a", "b"], "SELECT 1", settings))
 
     assert output == ["1  one"]
+
+
+def test_tuples_only_aligns_numeric_and_float_columns_without_a_float_format():
+    """The shipped config has no float format, so the decimals are aligned. That
+    works on the headers, which -t must keep until the preprocessors are done."""
+    settings = OutputSettings(table_format="psql", dcmlfmt="", floatfmt="", tuples_only=True)
+    data = [(1, Decimal("1234.5"), 2.25), (22, Decimal("0.75"), 10.5)]
+    output = list(format_output("Title", data, ["a", "b", "c"], "SELECT 2", settings))
+
+    assert output == [
+        "1   1234.5    2.25",
+        "22     0.75  10.5",
+    ]
