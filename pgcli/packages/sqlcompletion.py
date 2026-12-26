@@ -451,8 +451,8 @@ def suggest_based_on_last_token(token, stmt):
 
         # stmt.get_previous_token will fail for e.g. `SELECT 1 FROM functions WHERE function:`
         try:
-            prev = stmt.get_previous_token(token).value.lower()
-            if prev in ("drop", "alter", "create", "create or replace"):
+            prev = stmt.get_previous_token(token)
+            if prev and prev.value.lower() in ("drop", "alter", "create", "create or replace"):
                 # Suggest functions from either the currently-selected schema or the
                 # public schema if no schema has been specified
                 suggest = []

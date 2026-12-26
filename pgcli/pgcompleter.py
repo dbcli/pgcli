@@ -519,7 +519,7 @@ class PGCompleter(Completer):
         def flat_cols():
             return [make_cand(c.name, t.ref) for t, cols in scoped_cols.items() for c in cols]
 
-        if suggestion.require_last_table:
+        if suggestion.require_last_table and tables:
             # require_last_table is used for 'tb11 JOIN tbl2 USING (...' which should
             # suggest only columns that appear in the last table and one more
             ltbl = tables[-1].ref

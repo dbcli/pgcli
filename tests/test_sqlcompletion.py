@@ -614,6 +614,11 @@ def test_join_using_suggests_common_columns(text):
     assert set(suggest_type(text, text)) == {Column(table_refs=tables, require_last_table=True)}
 
 
+@pytest.mark.parametrize("text", ("function ", "select 1; function "))
+def test_statement_that_starts_with_function_suggests_nothing(text):
+    assert suggest_type(text, text) == ()
+
+
 def test_suggest_columns_after_multiple_joins():
     sql = """select * from t1
             inner join t2 ON

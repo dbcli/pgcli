@@ -10,6 +10,9 @@ Features:
 
 Bug fixes:
 ----------
+* Fix autocompletion crashes: on ``USING (`` when the statement has no table, as
+  in ``CREATE POLICY ... USING (``, and on a statement that starts with
+  ``function``.
 * Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
   leaving the connection stuck: every later query failed with "another command
   is already in progress" and quitting asked about an ongoing transaction.
