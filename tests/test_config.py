@@ -41,3 +41,11 @@ def test_ensure_other_create_error(tmpdir):
 )
 def test_skip_initial_comment(text, skipped_lines):
     assert skip_initial_comment(io.StringIO(text)) == skipped_lines
+
+
+def test_skip_initial_comment_utf8_seek(tmpdir):
+    service_file = tmpdir.join(".pg_service.conf")
+    service_file.write_binary("データベース接続設定\n[mydb]\nhost=localhost\n".encode("utf-8"))
+    with open(str(service_file), encoding="utf-8", newline="") as f:
+        assert skip_initial_comment(f) == 1
+        assert f.readline() == "[mydb]\n"
