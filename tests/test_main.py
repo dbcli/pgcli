@@ -1,4 +1,5 @@
 import datetime
+from importlib.metadata import version as distribution_version
 import os
 import pathlib
 import platform
@@ -34,6 +35,19 @@ from pgcli.main import (
     obfuscate_process_password,
 )
 from pgcli.pgexecute import PGExecute
+
+
+def test_package_version_matches_distribution_metadata():
+    from pgcli import __version__
+
+    assert __version__ == distribution_version("pgcli")
+
+
+def test_version_option_uses_package_metadata():
+    result = CliRunner().invoke(cli, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.output == f"Version: {distribution_version('pgcli')}\n"
 
 
 @pytest.mark.skipif(platform.system() == "Windows", reason="Not applicable in windows")

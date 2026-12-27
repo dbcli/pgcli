@@ -1,9 +1,11 @@
 Upcoming
 ========
 
-* Placeholder for the future changes.
+Internal:
+----------
+* Report the installed package version from distribution metadata.
 
-4.8.1 (2026-12-28)
+4.8.1 (2026-12-27)
 ==================
 
 Bug fixes:
