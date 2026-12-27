@@ -1,5 +1,4 @@
 import json
-import tempfile
 
 from prompt_toolkit.document import Document
 import pytest
@@ -98,17 +97,16 @@ def test_generate_alias_can_use_alias_map(table_name, alias_map, alias):
         ("some_table", {"some_table": "my_alias"}, "my_alias"),
     ],
 )
-def test_pgcompleter_alias_uses_configured_alias_map(table_name, alias_map, alias):
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as alias_map_file:
-        alias_map_file.write(json.dumps(alias_map))
-        alias_map_file.seek(0)
-        completer = pgcompleter.PGCompleter(
-            settings={
-                "generate_aliases": True,
-                "alias_map_file": alias_map_file.name,
-            }
-        )
-        assert completer.alias(table_name, []) == alias
+def test_pgcompleter_alias_uses_configured_alias_map(table_name, alias_map, alias, tmp_path):
+    alias_map_file = tmp_path / "alias_map.json"
+    alias_map_file.write_text(json.dumps(alias_map))
+    completer = pgcompleter.PGCompleter(
+        settings={
+            "generate_aliases": True,
+            "alias_map_file": str(alias_map_file),
+        }
+    )
+    assert completer.alias(table_name, []) == alias
 
 
 @pytest.mark.parametrize(

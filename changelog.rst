@@ -2,6 +2,7 @@ Upcoming
 ========
 
 * Enable Ruff import sorting.
+* Test and document Linux, macOS, and Windows support.
 
 4.8.0 (2026-12-27)
 ==================
