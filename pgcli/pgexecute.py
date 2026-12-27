@@ -25,8 +25,8 @@ ViewDef = namedtuple("ViewDef", "nspname relname relkind viewdef reloptions chec
 
 
 def remove_beginning_comments(command):
-    # Regular expression pattern to match comments
-    pattern = r"^(/\*.*?\*/|--.*?)(?:\n|$)"
+    # Stop at the first closing delimiter, even if SQL follows on the same line.
+    pattern = r"^(?>/\*.*?\*/|--[^\n]*)(?:\n|$)"
 
     # Find and remove all comments from the beginning
     cleaned_command = command

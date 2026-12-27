@@ -5,6 +5,7 @@ correctly in both the input buffer (pgbuffer) and query execution (pgexecute).
 """
 
 from pgcli.pgbuffer import _is_complete
+from pgcli.pgexecute import remove_beginning_comments
 
 
 class TestIsCompleteWithTrailingComments:
@@ -45,3 +46,16 @@ class TestIsCompleteWithTrailingComments:
 
     def test_comment_with_special_chars(self):
         assert _is_complete("VACUUM ANALYZE; -- 81.0% towards emergency, 971 MB") is True
+
+
+def test_leading_comment_does_not_swallow_statements_between_block_comments():
+    sql = "/* first */ SELECT 1; SELECT 2; /* second */\nSELECT 3;"
+    command, comments = remove_beginning_comments(sql)
+    assert command == sql
+    assert comments == []
+
+
+def test_leading_multiline_comment_before_special_command():
+    command, comments = remove_beginning_comments("/* first\nsecond */\n-- tables\n\\dt")
+    assert command == "\\dt"
+    assert comments == ["/* first\nsecond */\n", "-- tables\n"]
