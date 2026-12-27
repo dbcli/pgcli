@@ -36,6 +36,7 @@ Internal:
   updates with a seven-day cooldown.
 * Use ``uv`` consistently in contributor setup instructions.
 * Move tox environment configuration into ``pyproject.toml``.
+* Move development dependencies into a non-published ``dev`` group.
 * Add a "Before Opening a Pull Request" section to the development guide,
   and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
