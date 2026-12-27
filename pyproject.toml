@@ -45,7 +45,9 @@ dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://pgcli.com"
+Documentation = "https://www.pgcli.com/"
 Changelog = "https://github.com/dbcli/pgcli/blob/main/changelog.rst"
+Source = "https://github.com/dbcli/pgcli"
 Repository = "https://github.com/dbcli/pgcli/"
 Issues = "https://github.com/dbcli/pgcli/issues"
 
@@ -84,7 +86,7 @@ find = { namespaces = false }
 pgcli = ["pgclirc", "packages/pgliterals/pgliterals.json"]
 
 [tool.ruff]
-target-version = 'py39'
+target-version = 'py311'
 line-length = 140
 show-fixes = true
 
