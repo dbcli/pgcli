@@ -1,5 +1,5 @@
-import os
 import json
+import os
 
 root = os.path.dirname(__file__)
 literal_file = os.path.join(root, "pgliterals.json")

@@ -1,9 +1,10 @@
 import pytest
+
 from pgcli.packages.parseutils import (
+    ALL_KEYWORDS,
+    BASE_KEYWORDS,
     is_destructive,
     parse_destructive_warning,
-    BASE_KEYWORDS,
-    ALL_KEYWORDS,
 )
 from pgcli.packages.parseutils.tables import extract_tables
 from pgcli.packages.parseutils.utils import find_prev_keyword, is_open_quote

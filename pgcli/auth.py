@@ -1,6 +1,6 @@
-import click
 from textwrap import dedent
 
+import click
 
 keyring = None  # keyring will be loaded later
 

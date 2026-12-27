@@ -2,10 +2,11 @@
 Steps for testing -f/--file option behavioral tests.
 """
 
+import os
 import subprocess
 import tempfile
-import os
-from behave import when, then
+
+from behave import then, when
 
 
 @when('we create a file with "{content}"')

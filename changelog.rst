@@ -43,6 +43,7 @@ Internal:
 * Move tox environment configuration into ``pyproject.toml``.
 * Move development dependencies into a non-published ``dev`` group.
 * Add repository-wide guidance for coding agents.
+* Enable Ruff import sorting.
 * Add a "Before Opening a Pull Request" section to the development guide,
   and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)

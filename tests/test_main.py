@@ -1,37 +1,39 @@
+import datetime
 import os
 import pathlib
 import platform
 import re
 import tempfile
-import datetime
 from unittest import mock
 
-import pytest
 from click.testing import CliRunner
+import pytest
 
 try:
     import setproctitle
 except ImportError:
     setproctitle = None
 
+from collections import namedtuple
+
+from pgspecial.main import PAGER_ALWAYS, PAGER_LONG_OUTPUT, PAGER_OFF
+from psycopg.conninfo import conninfo_to_dict
+from psycopg.pq import TransactionStatus
+from utils import dbtest, run
+
 from pgcli.main import (
+    COLOR_CODE_REGEX,
+    OutputSettings,
+    PGCli,
     cli,
-    obfuscate_process_password,
     duration_in_words,
     format_output,
     get_connect_timeout,
     get_editor,
     notify_callback,
-    PGCli,
-    OutputSettings,
-    COLOR_CODE_REGEX,
+    obfuscate_process_password,
 )
 from pgcli.pgexecute import PGExecute
-from psycopg.conninfo import conninfo_to_dict
-from psycopg.pq import TransactionStatus
-from pgspecial.main import PAGER_OFF, PAGER_LONG_OUTPUT, PAGER_ALWAYS
-from utils import dbtest, run
-from collections import namedtuple
 
 
 @pytest.mark.skipif(platform.system() == "Windows", reason="Not applicable in windows")

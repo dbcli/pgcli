@@ -95,10 +95,10 @@ show-fixes = true
 [tool.ruff.lint]
 select = [
     'A',
-#   'I',      # todo enableme imports
     'E',
     'W',
     'F',
+    'I',
     'C4',
     'PIE',
     'TID',

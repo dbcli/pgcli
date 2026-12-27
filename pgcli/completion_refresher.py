@@ -1,6 +1,6 @@
-import threading
-import os
 from collections import OrderedDict
+import os
+import threading
 
 from .pgcompleter import PGCompleter
 

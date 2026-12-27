@@ -2,7 +2,6 @@
 
 from pgcli.packages.parseutils.tables import extract_tables
 
-
 supported_formats = (
     "sql-insert",
     "sql-update",
