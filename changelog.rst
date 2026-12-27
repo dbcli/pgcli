@@ -1,6 +1,11 @@
 Upcoming
 ========
 
+* Placeholder for the future changes.
+
+4.8.0 (2026-12-27)
+==================
+
 Features:
 ---------
 * Add ``\\cd`` and ``\\ls`` filesystem commands, with path completion for
