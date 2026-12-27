@@ -57,6 +57,8 @@ pgcli = "pgcli.main:cli"
 [project.optional-dependencies]
 keyring = ["keyring >= 12.2.0"]
 sshtunnel = ["sshtunnel >= 0.4.0"]
+
+[dependency-groups]
 dev = [
     "behave>=1.2.4",
     "coverage>=7.2.7",
@@ -144,9 +146,12 @@ env_list = ["py3.11", "py3.12", "py3.13", "py3.14", "py3.15"]
 
 [tool.tox.env_run_base]
 skip_install = true
-deps = ["uv"]
+allowlist_externals = ["uv"]
+commands_pre = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--directory", "{tox_root}", "--group", "dev"],
+]
 commands = [
-    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
     ["coverage", "run", "-m", "pytest", "-v", "tests"],
     ["coverage", "report", "-m"],
 ]
@@ -154,17 +159,16 @@ pass_env = ["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PYTHONIOENCODING"]
 set_env = { PYTHONIOENCODING = "utf-8" }
 
 [tool.tox.env.style]
-deps = ["ruff"]
 commands = [["ruff", "check"], ["ruff", "format", "--diff"]]
 
 [tool.tox.env.integration]
 commands = [
-    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
     ["behave", "tests/features", "--no-capture"],
 ]
 
 [tool.tox.env.rest]
 commands = [
-    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
     ["docutils", "--halt=warning", "changelog.rst"],
 ]

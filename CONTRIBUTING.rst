@@ -134,7 +134,7 @@ in the ``tests`` directory.  An example::
 First, install the requirements for testing:
 
 ::
-    $ uv pip install ".[dev]"
+    $ uv pip install --group dev
 
 Ensure that the database user has permissions to create and drop test databases
 by checking your ``pg_hba.conf`` file. The default user should be ``postgres``
