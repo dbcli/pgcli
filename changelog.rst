@@ -1,7 +1,9 @@
 Upcoming
 ========
 
-* Placeholder for the future changes.
+Bug fixes:
+----------
+* Fix ``pgcli --version`` reporting 4.7.1 instead of 4.8.0 (#1707).
 
 4.8.0 (2026-12-27)
 ==================
