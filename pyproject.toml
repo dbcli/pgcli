@@ -67,7 +67,7 @@ dev = [
     "pytest-cov>=4.1.0",
     "ruff>=0.11.7",
     "sshtunnel>=0.4.0",
-    "tox>=1.9.2",
+    "tox>=4.20",
 ]
 
 [build-system]
@@ -137,3 +137,34 @@ exclude = [
 minversion = "6.0"
 addopts = "--capture=sys --showlocals -rxs"
 testpaths = ["tests"]
+
+[tool.tox]
+requires = ["tox>=4.20"]
+env_list = ["py3.11", "py3.12", "py3.13", "py3.14", "py3.15"]
+
+[tool.tox.env_run_base]
+skip_install = true
+deps = ["uv"]
+commands = [
+    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["coverage", "run", "-m", "pytest", "-v", "tests"],
+    ["coverage", "report", "-m"],
+]
+pass_env = ["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PYTHONIOENCODING"]
+set_env = { PYTHONIOENCODING = "utf-8" }
+
+[tool.tox.env.style]
+deps = ["ruff"]
+commands = [["ruff", "check"], ["ruff", "format", "--diff"]]
+
+[tool.tox.env.integration]
+commands = [
+    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["behave", "tests/features", "--no-capture"],
+]
+
+[tool.tox.env.rest]
+commands = [
+    ["uv", "pip", "install", "-e", ".[dev]"],
+    ["docutils", "--halt=warning", "changelog.rst"],
+]
