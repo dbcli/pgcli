@@ -1,7 +1,7 @@
 Upcoming
 ========
 
-* Placeholder for the future changes.
+* Enable Ruff import sorting.
 
 4.8.0 (2026-12-27)
 ==================

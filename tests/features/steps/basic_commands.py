@@ -4,12 +4,12 @@ Each step is defined by the string decorating it.
 This string is used to call the step in "*.feature" file.
 """
 
-import pexpect
 import subprocess
 import tempfile
-
-from behave import when, then
 from textwrap import dedent
+
+from behave import then, when
+import pexpect
 import wrappers
 
 

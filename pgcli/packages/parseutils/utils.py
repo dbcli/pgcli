@@ -1,7 +1,8 @@
 import re
+
 import sqlparse
 from sqlparse.sql import Identifier
-from sqlparse.tokens import Token, Error
+from sqlparse.tokens import Error, Token
 
 sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
 sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None

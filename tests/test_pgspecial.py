@@ -1,14 +1,15 @@
 import pytest
+
 from pgcli.packages.sqlcompletion import (
-    suggest_type,
-    Special,
     Database,
+    Datatype,
+    Function,
+    Path,
     Schema,
+    Special,
     Table,
     View,
-    Function,
-    Datatype,
-    Path,
+    suggest_type,
 )
 
 

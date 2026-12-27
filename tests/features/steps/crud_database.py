@@ -4,9 +4,8 @@ Each step is defined by the string decorating it.
 This string is used to call the step in "*.feature" file.
 """
 
+from behave import then, when
 import pexpect
-
-from behave import when, then
 import wrappers
 
 

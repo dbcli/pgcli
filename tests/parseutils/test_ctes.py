@@ -1,10 +1,11 @@
 import pytest
 from sqlparse import parse
+
+from pgcli.packages.parseutils.ctes import extract_column_names as _extract_column_names
 from pgcli.packages.parseutils.ctes import (
-    token_start_pos,
     extract_ctes,
     isolate_query_ctes,
-    extract_column_names as _extract_column_names,
+    token_start_pos,
 )
 
 

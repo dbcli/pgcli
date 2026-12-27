@@ -1,19 +1,20 @@
 import itertools
+
 from metadata import (
     MetaData,
     alias,
-    name_join,
-    fk_join,
-    join,
-    schema,
-    table,
-    function,
-    wildcard_expansion,
     column,
+    fk_join,
+    function,
     get_result,
-    qual,
+    join,
+    name_join,
     no_qual,
     parametrize,
+    qual,
+    schema,
+    table,
+    wildcard_expansion,
 )
 from utils import completions_to_set
 
