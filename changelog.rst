@@ -32,6 +32,8 @@ Bug fixes:
 
 Internal:
 ---------
+* Add Documentation and Source project URLs and configure daily Dependabot
+  updates with a seven-day cooldown.
 * Add a "Before Opening a Pull Request" section to the development guide,
   and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
