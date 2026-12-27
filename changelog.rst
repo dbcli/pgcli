@@ -10,6 +10,11 @@ Features:
 
 Bug fixes:
 ----------
+* Fix completions for the wrong database after ``\c`` while a completion
+  refresh was still loading: the refresh started over with the connection to
+  the old database. A refresh requested just before the running one ended is
+  no longer lost either
+  ([issue 1691](https://github.com/dbcli/pgcli/issues/1691)).
 * Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
   leaving the connection stuck: every later query failed with "another command
   is already in progress" and quitting asked about an ongoing transaction.
