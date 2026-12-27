@@ -59,7 +59,7 @@ Set up [uv](https://docs.astral.sh/uv/getting-started/installation/) for develop
     uv venv
     source .venv/bin/activate
 
-Once the virtualenv is activated, install pgcli using pip as follows:
+Once the virtualenv is activated, install pgcli using uv as follows:
 
 ::
 
@@ -70,9 +70,9 @@ Once the virtualenv is activated, install pgcli using pip as follows:
     $ uv pip install -e .
 
 This will install the necessary dependencies as well as install pgcli from the
-working folder into the virtualenv. By installing it using `pip install -e`
-we've linked the pgcli installation with the working copy. Any changes made
-to the code are immediately available in the installed version of pgcli. This
+working folder into the virtualenv. By installing with ``uv pip install -e .``,
+we've linked the pgcli installation with the working copy. Any changes made to
+the code are immediately available in the installed version of pgcli. This
 makes it easy to change something in the code, launch pgcli and check the
 effects of your changes.
 
