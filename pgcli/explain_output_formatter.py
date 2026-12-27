@@ -1,6 +1,6 @@
-from pgcli.pyev import Visualizer
 import json
 
+from pgcli.pyev import Visualizer
 
 """Explain response output adapter"""
 

@@ -5,6 +5,10 @@ Bug fixes:
 ----------
 * Fix ``pgcli --version`` reporting 4.7.1 instead of 4.8.0 (#1707).
 
+Internal:
+---------
+* Enable Ruff import sorting.
+
 4.8.0 (2026-12-27)
 ==================
 

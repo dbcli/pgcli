@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from pgcli.main import cli, format_output, OutputSettings, PGCli
+from pgcli.main import OutputSettings, PGCli, cli, format_output
 
 
 def test_tuples_only_flag_passed_to_pgcli():

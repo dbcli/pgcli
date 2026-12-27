@@ -1,7 +1,9 @@
+from collections import defaultdict
 import re
+
 import sqlparse
 from sqlparse.tokens import Name
-from collections import defaultdict
+
 from .pgliterals.main import get_literals
 
 sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None

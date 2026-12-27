@@ -1,9 +1,11 @@
+from collections import namedtuple
+
 import sqlparse
 from sqlparse import parse
-from sqlparse.tokens import Keyword, CTE, DML
 from sqlparse.sql import Function, Identifier, IdentifierList, Parenthesis
-from collections import namedtuple
-from .meta import TableMetadata, ColumnMetadata
+from sqlparse.tokens import CTE, DML, Keyword
+
+from .meta import ColumnMetadata, TableMetadata
 
 sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
 sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None

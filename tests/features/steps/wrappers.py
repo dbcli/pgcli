@@ -1,8 +1,8 @@
+from io import StringIO
 import re
-import pexpect
 import textwrap
 
-from io import StringIO
+import pexpect
 
 
 def expect_exact(context, expected, timeout):
