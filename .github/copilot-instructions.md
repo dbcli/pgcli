@@ -2,7 +2,7 @@
 
 ## Project overview
 
-pgcli is a Python 3.10+ interactive PostgreSQL client. The executable entry
+pgcli is a Python 3.11+ interactive PostgreSQL client. The executable entry
 point is `pgcli.main:cli` (also available as `python -m pgcli`) and the
 interactive REPL is implemented by `PGCli` in `pgcli/main.py`.
 
@@ -32,18 +32,12 @@ The main runtime flow is:
 
 ## Development setup and commands
 
-Use `uv` and an editable install for development:
+Use `uv` and the non-published `dev` dependency group for development:
 
 ```sh
 uv venv
 source .venv/bin/activate
-uv pip install -e '.[dev]'
-```
-
-The CI setup uses a synced environment, which is also convenient locally:
-
-```sh
-uv sync --all-extras
+uv sync --all-extras --group dev
 ```
 
 Run the unit test suite:
@@ -62,7 +56,7 @@ uv run pytest tests/test_pgexecute.py -k "connection"
 The tox environments used by CI are:
 
 ```sh
-uv run tox -e py             # pytest with coverage, then coverage report
+uv run tox -e py3.15         # pytest with coverage, then coverage report
 uv run tox -e style          # ruff check and format diff
 uv run tox -e rest           # validate changelog.rst as ReStructuredText
 uv run tox -e integration    # Behave PostgreSQL integration tests
@@ -119,3 +113,6 @@ requiring unavailable database features are skipped by the test helpers.
 - User-visible changes should be recorded in `changelog.rst`. Pull requests
   follow `.github/PULL_REQUEST_TEMPLATE.md`, including the changelog and
   verification checklist.
+- Never add the agent, Copilot, or any AI system as an author or co-author.
+  Do not add an AI system to `AUTHORS`, set one as commit author, or add a
+  `Co-authored-by` trailer for it.
