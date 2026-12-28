@@ -47,6 +47,7 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
+* Keep statements between two block comments separate when splitting a query (#1695).
 
 Internal:
 ---------
