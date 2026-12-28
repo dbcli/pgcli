@@ -6,7 +6,11 @@ Bug fixes:
 * Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 
-4.8.1 (2026-12-28)
+Internal:
+----------
+* Report the installed package version from distribution metadata.
+
+4.8.1 (2026-12-27)
 ==================
 
 Bug fixes:
@@ -16,6 +20,8 @@ Bug fixes:
 Internal:
 ---------
 * Enable Ruff import sorting.
+* Test and document Linux, macOS, and Windows support, installing libpq for
+  the macOS CI jobs.
 
 4.8.0 (2026-12-27)
 ==================
