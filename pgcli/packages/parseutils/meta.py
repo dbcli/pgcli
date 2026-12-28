@@ -28,6 +28,7 @@ def parse_defaults(defaults_string):
         return
     current = ""
     in_quote = None
+    depth = 0
     for char in defaults_string:
         if current == "" and char == " ":
             # Skip space after comma separating default expressions
@@ -39,7 +40,13 @@ def parse_defaults(defaults_string):
             elif not in_quote:
                 # Begin quote
                 in_quote = char
-        elif char == "," and not in_quote:
+        elif not in_quote and char in "([":
+            # Commas inside a function call or array constructor belong to
+            # the same default expression, e.g. "greatest(1, 2), 3".
+            depth += 1
+        elif not in_quote and char in ")]":
+            depth = max(depth - 1, 0)
+        elif char == "," and not in_quote and depth == 0:
             # End of expression
             yield current
             current = ""

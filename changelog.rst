@@ -1,7 +1,10 @@
 Upcoming
 ========
 
-* Placeholder for the future changes.
+Bug fixes:
+----------
+* Parse function argument defaults containing commas inside parentheses or
+  array brackets, such as ``greatest(1, 2)``, as a single default value.
 
 4.8.1 (2026-12-28)
 ==================
