@@ -2,7 +2,8 @@ Upcoming
 ========
 
 * Enable Ruff import sorting.
-* Test and document Linux, macOS, and Windows support.
+* Test and document Linux, macOS, and Windows support, installing libpq for
+  the macOS CI jobs.
 
 4.8.0 (2026-12-27)
 ==================

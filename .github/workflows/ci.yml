@@ -112,6 +112,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install libpq on macOS
+        if: matrix.os == 'macos-latest'
+        run: |
+          brew install libpq
+          echo "DYLD_LIBRARY_PATH=$(brew --prefix libpq)/lib" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         run: uv sync --all-extras --group dev --python ${{ matrix.python-version }}
 
