@@ -1173,3 +1173,20 @@ def test_connect_timeout_config_value_must_be_a_number(tmpdir):
         f.write("[main]\nconnect_timeout = soon\n")
     with pytest.raises(ValueError):
         PGCli(pgclirc_file=rc)
+
+
+@pytest.mark.parametrize(
+    "pattern, expected",
+    [
+        ('"my db"', ("my db", None, None, None)),
+        ('"mydb" "Bob" localhost 5432', ("mydb", "Bob", "localhost", "5432")),
+    ],
+)
+def test_change_db_removes_double_quotes(tmpdir, pattern, expected):
+    cli = PGCli(pgclirc_file=str(tmpdir.join("rcfile")))
+    cli.pgexecute = mock.Mock(extra_args={})
+
+    list(cli.change_db(pattern))
+
+    database, user, host, port = expected
+    cli.pgexecute.connect.assert_called_once_with(database=database, user=user, host=host, port=port)

@@ -1,7 +1,10 @@
 Upcoming
 ========
 
-* Placeholder for the future changes.
+Bug fixes:
+----------
+* Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
+  so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 
 4.8.1 (2026-12-28)
 ==================
