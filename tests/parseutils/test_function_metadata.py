@@ -30,3 +30,24 @@ def test_function_metadata_fields_with_variadic_and_no_arg_names():
     )
     # No OUT/INOUT/TABLE columns, so the function name is the output column.
     assert f.fields() == [ColumnMetadata("labels", "hstore", [])]
+
+
+def test_function_metadata_arg_defaults_with_nested_commas():
+    # pg_get_expr() renders e.g. f(a int DEFAULT greatest(1, 2), b int DEFAULT 3)
+    # defaults as "greatest(1, 2), 3"; commas inside parentheses or array
+    # brackets belong to a single default expression, not a separator.
+    f = FunctionMetadata(
+        "public",
+        "f",
+        ["a", "b", "c"],
+        ["integer", "integer", "integer[]"],
+        ["i", "i", "i"],
+        "integer",
+        False,
+        False,
+        False,
+        False,
+        "greatest(1, 2), 3, ARRAY[4, 5]",
+    )
+    assert f.arg_defaults == ("greatest(1, 2)", "3", "ARRAY[4, 5]")
+    assert [arg.default for arg in f.args()] == ["greatest(1, 2)", "3", "ARRAY[4, 5]"]
