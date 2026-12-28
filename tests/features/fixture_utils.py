@@ -1,5 +1,5 @@
-import os
 import codecs
+import os
 
 
 def read_fixture_lines(filename):

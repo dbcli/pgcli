@@ -42,7 +42,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --all-extras -p ${{ matrix.python-version }}
+        run: uv sync --all-extras --group dev -p ${{ matrix.python-version }}
 
       - name: Run unit tests
         env:
@@ -68,7 +68,7 @@ jobs:
         python-version: '3.14'
 
     - name: Install dependencies
-      run: uv sync --all-extras -p 3.14
+      run: uv sync --all-extras --group dev -p 3.14
 
     - name: Build
       run: uv build
@@ -91,7 +91,7 @@ jobs:
       id-token: write
     steps:
     - name: Download distribution packages
-      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: python-packages
         path: dist/

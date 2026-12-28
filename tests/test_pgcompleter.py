@@ -1,8 +1,10 @@
 import json
-import pytest
-from pgcli import pgcompleter
 import tempfile
+
 from prompt_toolkit.document import Document
+import pytest
+
+from pgcli import pgcompleter
 
 
 def path_completions(completer, text):

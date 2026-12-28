@@ -45,7 +45,9 @@ dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://pgcli.com"
+Documentation = "https://www.pgcli.com/"
 Changelog = "https://github.com/dbcli/pgcli/blob/main/changelog.rst"
+Source = "https://github.com/dbcli/pgcli"
 Repository = "https://github.com/dbcli/pgcli/"
 Issues = "https://github.com/dbcli/pgcli/issues"
 
@@ -55,6 +57,8 @@ pgcli = "pgcli.main:cli"
 [project.optional-dependencies]
 keyring = ["keyring >= 12.2.0"]
 sshtunnel = ["sshtunnel >= 0.4.0"]
+
+[dependency-groups]
 dev = [
     "behave>=1.2.4",
     "coverage>=7.2.7",
@@ -65,7 +69,7 @@ dev = [
     "pytest-cov>=4.1.0",
     "ruff>=0.11.7",
     "sshtunnel>=0.4.0",
-    "tox>=1.9.2",
+    "tox>=4.20",
 ]
 
 [build-system]
@@ -84,17 +88,17 @@ find = { namespaces = false }
 pgcli = ["pgclirc", "packages/pgliterals/pgliterals.json"]
 
 [tool.ruff]
-target-version = 'py39'
+target-version = 'py311'
 line-length = 140
 show-fixes = true
 
 [tool.ruff.lint]
 select = [
     'A',
-#   'I',      # todo enableme imports
     'E',
     'W',
     'F',
+    'I',
     'C4',
     'PIE',
     'TID',
@@ -135,3 +139,36 @@ exclude = [
 minversion = "6.0"
 addopts = "--capture=sys --showlocals -rxs"
 testpaths = ["tests"]
+
+[tool.tox]
+requires = ["tox>=4.20"]
+env_list = ["py3.11", "py3.12", "py3.13", "py3.14", "py3.15"]
+
+[tool.tox.env_run_base]
+skip_install = true
+allowlist_externals = ["uv"]
+commands_pre = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--directory", "{tox_root}", "--group", "dev"],
+]
+commands = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
+    ["coverage", "run", "-m", "pytest", "-v", "tests"],
+    ["coverage", "report", "-m"],
+]
+pass_env = ["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PYTHONIOENCODING"]
+set_env = { PYTHONIOENCODING = "utf-8" }
+
+[tool.tox.env.style]
+commands = [["ruff", "check"], ["ruff", "format", "--diff"]]
+
+[tool.tox.env.integration]
+commands = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
+    ["behave", "tests/features", "--no-capture"],
+]
+
+[tool.tox.env.rest]
+commands = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", "."],
+    ["docutils", "--halt=warning", "changelog.rst"],
+]

@@ -1,6 +1,25 @@
 Upcoming
 ========
 
+Bug fixes:
+----------
+* Read and write the casing file and the log file as UTF-8 instead of the
+  locale encoding, which broke non-ASCII identifiers and queries on Windows.
+
+4.8.1 (2026-12-28)
+==================
+
+Bug fixes:
+----------
+* Fix ``pgcli --version`` reporting 4.7.1 instead of 4.8.0 (#1707).
+
+Internal:
+---------
+* Enable Ruff import sorting.
+
+4.8.0 (2026-12-27)
+==================
+
 Features:
 ---------
 * Add ``\\cd`` and ``\\ls`` filesystem commands, with path completion for
@@ -17,8 +36,11 @@ Bug fixes:
   ([issue 1505](https://github.com/dbcli/pgcli/issues/1505)). Outside a
   transaction, a ``COPY ... TO STDOUT`` is cancelled first, so the error does
   not wait for the whole result to be read.
+* Use the column list declared on a CTE, as in ``WITH t(a, b) AS (...)``,
+  when suggesting its columns instead of the names from its query.
 * Display database errors from ``\ef`` and ``\ev`` without exiting the
   interactive session, allowing recovery from an aborted transaction.
+* Fix ``NoneType`` crash when completing functions with unnamed (variadic) arguments (#1204).
 * Fix the development setup instructions to activate the ``.venv`` directory
   created by ``uv venv``.
 * Read ``alias_map_file`` as UTF-8 (with or without a BOM) instead of the
@@ -26,11 +48,15 @@ Bug fixes:
 * Fix ``-t``/``--tuples-only`` failing with ``IndexError`` when a result has a
   ``numeric`` or ``float`` column and no ``float`` format is configured. The
   headers are now kept until every preprocessor has run and dropped last.
-* Read and write the casing file and the log file as UTF-8 instead of the
-  locale encoding, which broke non-ASCII identifiers and queries on Windows.
 
 Internal:
 ---------
+* Add Documentation and Source project URLs and configure daily Dependabot
+  updates with a seven-day cooldown.
+* Use ``uv`` consistently in contributor setup instructions.
+* Move tox environment configuration into ``pyproject.toml``.
+* Move development dependencies into a non-published ``dev`` group.
+* Add repository-wide guidance for coding agents.
 * Add a "Before Opening a Pull Request" section to the development guide,
   and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
