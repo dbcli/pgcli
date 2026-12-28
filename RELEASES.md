@@ -11,7 +11,8 @@ To release a new version of the package:
    followed by the date of the release, most probably today); and add
    a new empty "Upcoming" section.
 
-2. Set the same version number in `__init__.py`.
+2. The package version is derived from the Git tag by ``setuptools-scm``. Do
+   not update a separate version number in the source.
 
 3. [Create a new GitHub release](https://github.com/dbcli/pgcli/releases/new):
 
