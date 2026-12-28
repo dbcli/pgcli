@@ -40,14 +40,14 @@ _logger = logging.getLogger(__name__)
 
 Match = namedtuple("Match", ["completion", "priority"])
 
-_SchemaObject = namedtuple("SchemaObject", "name schema meta")
+_SchemaObject = namedtuple("SchemaObject", "name schema meta")  # type: ignore[name-match]
 
 
 def SchemaObject(name, schema=None, meta=None):
     return _SchemaObject(name, schema, meta)
 
 
-_Candidate = namedtuple("Candidate", "completion prio meta synonyms prio2 display")
+_Candidate = namedtuple("Candidate", "completion prio meta synonyms prio2 display")  # type: ignore[name-match]
 
 
 def Candidate(completion, prio=None, meta=None, synonyms=None, prio2=None, display=None):
@@ -101,7 +101,7 @@ def load_alias_map_file(path):
 class PGCompleter(Completer):
     # keywords_tree: A dict mapping keywords to well known following keywords.
     # e.g. 'CREATE': ['TABLE', 'USER', ...],
-    keywords_tree = get_literals("keywords", type_=dict)
+    keywords_tree: dict[str, list[str]] = get_literals("keywords", type_=dict)
     keywords = tuple(set(chain(keywords_tree.keys(), *keywords_tree.values())))
     functions = get_literals("functions")
     datatypes = get_literals("datatypes")

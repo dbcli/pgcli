@@ -1,4 +1,5 @@
 from collections import OrderedDict
+from collections.abc import Callable
 import os
 import threading
 
@@ -6,7 +7,7 @@ from .pgcompleter import PGCompleter
 
 
 class CompletionRefresher:
-    refreshers = OrderedDict()
+    refreshers: OrderedDict[str, Callable[..., None]] = OrderedDict()
 
     def __init__(self):
         self._completer_thread = None

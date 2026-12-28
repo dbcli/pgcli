@@ -34,7 +34,7 @@ from .explain_output_formatter import ExplainOutputFormatter
 try:
     import setproctitle
 except ImportError:
-    setproctitle = None
+    setproctitle = None  # type: ignore[assignment]
 import pgspecial as special
 from pgspecial.main import NO_QUERY, PAGER_LONG_OUTPUT, PAGER_OFF, PGSpecial
 from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
@@ -54,8 +54,7 @@ from prompt_toolkit.lexers import PygmentsLexer
 from prompt_toolkit.shortcuts import CompleteStyle, PromptSession
 from pygments.lexers.sql import PostgresLexer
 
-from . import auth
-from .__init__ import __version__
+from . import __version__, auth
 from .completion_refresher import CompletionRefresher
 from .config import (
     config_location,
@@ -97,7 +96,7 @@ COLOR_CODE_REGEX = re.compile(r"\x1b(\[.*?[@-~]|\].*?(\x07|\x1b\\))")
 DEFAULT_MAX_FIELD_WIDTH = 500
 
 # Query tuples are used for maintaining history
-MetaQuery = namedtuple(
+MetaQuery = namedtuple(  # type: ignore[name-match]
     "Query",
     [
         "query",  # The entire text of the command
@@ -185,6 +184,8 @@ def get_connect_timeout(explicit, dsn, kwargs, default):
 
 
 class PGCli:
+    commands: tuple[str, ...] | None
+    input_files: tuple[str, ...] | None
     default_prompt = "\\u@\\h:\\d> "
     max_len_prompt = 30
 
@@ -319,7 +320,7 @@ class PGCli:
 
         self.completion_refresher = CompletionRefresher()
 
-        self.query_history = []
+        self.query_history: list[MetaQuery] = []
 
         self.auto_suggest = c["main"].as_bool("auto_suggest")
 
@@ -1966,7 +1967,7 @@ def cli(
             echo_error(e.args[0])
 
     # Merge init-commands: global, DSN-specific, then CLI-provided
-    init_cmds = []
+    init_cmds: list[str] = []
     # 1) Global init-commands
     global_section = pgcli.config.get("init-commands", {})
     for _, val in global_section.items():
@@ -1996,7 +1997,7 @@ def cli(
         cur, headers, status = pgcli.pgexecute.full_databases()
 
         title = "List of databases"
-        settings = OutputSettings(table_format="ascii", missingval="<null>")
+        settings = OutputSettings(table_format="ascii", missingval="<null>")  # type: ignore[call-arg]
         formatted = format_output(title, cur, headers, status, settings)
         pgcli.echo_via_pager("\n".join(formatted))
 

@@ -66,6 +66,7 @@ dev = [
     "coverage>=7.2.7",
     "docutils>=0.13.1",
     "keyrings.alt>=3.1",
+    "mypy>=2.5,<3",
     "pexpect>=4.9.0; platform_system != 'Windows'",
     "pytest>=7.4.4",
     "pytest-cov>=4.1.0",
@@ -142,6 +143,22 @@ minversion = "6.0"
 addopts = "--capture=sys --showlocals -rxs"
 testpaths = ["tests"]
 
+[tool.mypy]
+python_version = "3.11"
+files = ["pgcli"]
+explicit_package_bases = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+    "pgcli.packages.parseutils",
+    "pgcli.packages.pgliterals.main",
+    "pgcli.packages.prioritization",
+]
+disallow_untyped_defs = true
+
 [tool.tox]
 requires = ["tox>=4.20"]
 env_list = ["py3.11", "py3.12", "py3.13", "py3.14", "py3.15"]
@@ -162,6 +179,12 @@ set_env = { PYTHONIOENCODING = "utf-8" }
 
 [tool.tox.env.style]
 commands = [["ruff", "check"], ["ruff", "format", "--diff"]]
+
+[tool.tox.env.type]
+commands = [
+    ["uv", "pip", "install", "--python", "{envpython}", "--editable", ".[keyring,sshtunnel]"],
+    ["mypy"],
+]
 
 [tool.tox.env.integration]
 commands = [

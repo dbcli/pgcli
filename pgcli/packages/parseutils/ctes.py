@@ -7,8 +7,8 @@ from sqlparse.tokens import CTE, DML, Keyword
 
 from .meta import ColumnMetadata, TableMetadata
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 # TableExpression is a namedtuple representing a CTE, used internally
 # name: cte alias assigned in the query

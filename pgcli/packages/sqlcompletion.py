@@ -9,8 +9,8 @@ from .parseutils.ctes import isolate_query_ctes
 from .parseutils.tables import extract_tables
 from .parseutils.utils import find_prev_keyword, last_word, parse_partial_identifier
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 Special = namedtuple("Special", [])
 Database = namedtuple("Database", [])
