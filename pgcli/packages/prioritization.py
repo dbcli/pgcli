@@ -21,6 +21,8 @@ def _compile_regex(keyword):
 
 keywords = get_literals("keywords")
 keyword_regexs = {kw: _compile_regex(kw) for kw in keywords}
+word_regex = re.compile(r"\w+")
+phrase_regexs = {kw: regex for kw, regex in keyword_regexs.items() if not word_regex.fullmatch(kw)}
 
 
 class PrevalenceCounter:
@@ -42,9 +44,17 @@ class PrevalenceCounter:
         self.name_counts = defaultdict(int)
 
     def update_keywords(self, text):
-        # Count keywords. Can't rely for sqlparse for this, because it's
-        # database agnostic
-        for keyword, regex in keyword_regexs.items():
+        # Uppercasing is equivalent to re.IGNORECASE only for ASCII input.
+        patterns = keyword_regexs
+        if text.isascii():
+            for match in word_regex.finditer(text):
+                keyword = match[0].upper()
+                if keyword in keyword_regexs:
+                    self.keyword_counts[keyword] += 1
+            # Match phrases separately so overlapping keywords all count.
+            patterns = phrase_regexs
+
+        for keyword, regex in patterns.items():
             for _ in regex.finditer(text):
                 self.keyword_counts[keyword] += 1
 
