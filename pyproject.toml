@@ -6,7 +6,9 @@ description = "CLI for Postgres Database. With auto-completion and syntax highli
 readme = "README.rst"
 classifiers = [
     "Intended Audience :: Developers",
-    "Operating System :: Unix",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",

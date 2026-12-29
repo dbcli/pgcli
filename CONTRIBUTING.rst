@@ -154,7 +154,10 @@ After that:
     $ cd pgcli/tests
     $ behave
 
-Note that these ``behave`` tests do not currently work when developing on Windows due to pexpect incompatibility.
+These ``behave`` integration tests currently run in CI on Linux only; they do
+not work on Windows because of ``pexpect`` incompatibility. Unit tests run on
+Linux for every supported Python version and on macOS and Windows for Python
+3.11 and 3.15.
 
 To see stdout/stderr, use the following command:
 

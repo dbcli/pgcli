@@ -1,4 +1,5 @@
 import datetime
+from importlib.metadata import version as distribution_version
 import logging
 import os
 import pathlib
@@ -35,6 +36,19 @@ from pgcli.main import (
     obfuscate_process_password,
 )
 from pgcli.pgexecute import PGExecute
+
+
+def test_package_version_matches_distribution_metadata():
+    from pgcli import __version__
+
+    assert __version__ == distribution_version("pgcli")
+
+
+def test_version_option_uses_package_metadata():
+    result = CliRunner().invoke(cli, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.output == f"Version: {distribution_version('pgcli')}\n"
 
 
 @pytest.mark.skipif(platform.system() == "Windows", reason="Not applicable in windows")
@@ -994,7 +1008,8 @@ def test_edit_named_query():
     """Test \\ne edits/creates a named query via the external editor."""
     from pgspecial.namedqueries import NamedQueries
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    # pgcli keeps its log open, which prevents Windows from deleting this directory.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         config_file = os.path.join(tmpdir, "config")
         with open(config_file, "w") as f:
             f.write("[main]\n")
