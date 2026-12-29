@@ -3,6 +3,7 @@ Upcoming
 
 Bug fixes:
 ----------
+* Speed up completion refresh when loading recent queries (#1721).
 * Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
 
 Internal:
