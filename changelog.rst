@@ -1,6 +1,11 @@
 Upcoming
 ========
 
+Bug fixes:
+----------
+* Fix completion crashing on data-modifying CTEs with a ``RETURNING``
+  clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+
 Internal:
 ----------
 * Report the installed package version from distribution metadata.
