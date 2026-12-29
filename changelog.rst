@@ -1,6 +1,10 @@
 Upcoming
 ========
 
+Bug fixes:
+----------
+* Speed up completion refresh when loading recent queries (#1721).
+
 Internal:
 ----------
 * Report the installed package version from distribution metadata.
