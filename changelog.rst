@@ -1,6 +1,10 @@
 Upcoming
 ========
 
+Bug fixes:
+----------
+* Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
+
 Internal:
 ----------
 * Report the installed package version from distribution metadata.

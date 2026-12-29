@@ -37,6 +37,12 @@ class TestIsCompleteWithTrailingComments:
     def test_open_quote(self):
         assert _is_complete("SELECT '") is False
 
+    def test_semicolon_inside_quoted_identifier(self):
+        assert _is_complete('SELECT "first;') is False
+        assert _is_complete('SELECT "first""part;') is False
+        assert _is_complete('SELECT "first;last" FROM t;') is True
+        assert _is_complete('SELECT 1; -- "') is True
+
     def test_empty_string(self):
         assert _is_complete("") is False
 
