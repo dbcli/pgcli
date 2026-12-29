@@ -59,7 +59,7 @@ Set up [uv](https://docs.astral.sh/uv/getting-started/installation/) for develop
     uv venv
     source .venv/bin/activate
 
-Once the virtualenv is activated, install pgcli using pip as follows:
+Once the virtualenv is activated, install pgcli using uv as follows:
 
 ::
 
@@ -70,9 +70,9 @@ Once the virtualenv is activated, install pgcli using pip as follows:
     $ uv pip install -e .
 
 This will install the necessary dependencies as well as install pgcli from the
-working folder into the virtualenv. By installing it using `pip install -e`
-we've linked the pgcli installation with the working copy. Any changes made
-to the code are immediately available in the installed version of pgcli. This
+working folder into the virtualenv. By installing with ``uv pip install -e .``,
+we've linked the pgcli installation with the working copy. Any changes made to
+the code are immediately available in the installed version of pgcli. This
 makes it easy to change something in the code, launch pgcli and check the
 effects of your changes.
 
@@ -134,7 +134,7 @@ in the ``tests`` directory.  An example::
 First, install the requirements for testing:
 
 ::
-    $ uv pip install ".[dev]"
+    $ uv pip install --group dev
 
 Ensure that the database user has permissions to create and drop test databases
 by checking your ``pg_hba.conf`` file. The default user should be ``postgres``
@@ -154,7 +154,10 @@ After that:
     $ cd pgcli/tests
     $ behave
 
-Note that these ``behave`` tests do not currently work when developing on Windows due to pexpect incompatibility.
+These ``behave`` integration tests currently run in CI on Linux only; they do
+not work on Windows because of ``pexpect`` incompatibility. Unit tests run on
+Linux for every supported Python version and on macOS and Windows for Python
+3.11 and 3.15.
 
 To see stdout/stderr, use the following command:
 

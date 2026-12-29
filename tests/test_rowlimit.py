@@ -1,8 +1,8 @@
-import pytest
 from unittest.mock import Mock
 
-from pgcli.main import PGCli
+import pytest
 
+from pgcli.main import PGCli
 
 # We need this fixtures because we need PGCli object to be created
 # after test collection so it has config loaded from temp directory

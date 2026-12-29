@@ -1,13 +1,14 @@
 import re
 from textwrap import dedent
+from unittest.mock import MagicMock, patch
 
+from pgspecial.main import NO_QUERY, PGSpecial
 import psycopg
 import pytest
-from unittest.mock import patch, MagicMock
-from pgspecial.main import PGSpecial, NO_QUERY
-from utils import run, dbtest, requires_json, requires_jsonb
+from utils import dbtest, requires_json, requires_jsonb, run
 
-from pgcli.main import PGCli, exception_formatter as main_exception_formatter
+from pgcli.main import PGCli
+from pgcli.main import exception_formatter as main_exception_formatter
 from pgcli.packages.parseutils.meta import FunctionMetadata
 
 

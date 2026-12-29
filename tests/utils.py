@@ -1,7 +1,9 @@
-import pytest
-import psycopg
-from pgcli.main import format_output, OutputSettings
 from os import getenv
+
+import psycopg
+import pytest
+
+from pgcli.main import OutputSettings, format_output
 
 POSTGRES_USER = getenv("PGUSER", "postgres")
 POSTGRES_HOST = getenv("PGHOST", "localhost")
