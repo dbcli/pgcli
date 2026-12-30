@@ -1,10 +1,12 @@
 from functools import partial
 from itertools import product
-from pgcli.packages.parseutils.meta import FunctionMetadata, ForeignKey
+from unittest.mock import Mock
+
 from prompt_toolkit.completion import Completion
 from prompt_toolkit.document import Document
-from unittest.mock import Mock
 import pytest
+
+from pgcli.packages.parseutils.meta import ForeignKey, FunctionMetadata
 
 parametrize = pytest.mark.parametrize
 
@@ -166,8 +168,9 @@ class MetaData:
 
     def get_completer(self, settings=None, casing=None):
         metadata = self.metadata
-        from pgcli.pgcompleter import PGCompleter
         from pgspecial import PGSpecial
+
+        from pgcli.pgcompleter import PGCompleter
 
         comp = PGCompleter(smart_completion=True, settings=settings, pgspecial=PGSpecial())
 

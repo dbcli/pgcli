@@ -1,38 +1,40 @@
+from collections import OrderedDict, defaultdict, namedtuple
+from itertools import chain, count
 import json
 import logging
-import re
-from itertools import count, chain
 import operator
-from collections import namedtuple, defaultdict, OrderedDict
+import re
+
 from cli_helpers.tabular_output import TabularOutputFormatter
 from pgspecial.main import parse_special_command
 from pgspecial.namedqueries import NamedQueries
 from prompt_toolkit.completion import Completer, Completion, PathCompleter
 from prompt_toolkit.document import Document
-from .packages.sqlcompletion import (
-    FromClauseItem,
-    suggest_type,
-    Special,
-    Database,
-    Schema,
-    Table,
-    TableFormat,
-    Function,
-    Column,
-    View,
-    Keyword,
-    NamedQuery,
-    Datatype,
-    Alias,
-    Path,
-    JoinCondition,
-    Join,
-)
+
 from .packages.parseutils.meta import ColumnMetadata, ForeignKey
-from .packages.parseutils.utils import last_word
 from .packages.parseutils.tables import TableReference
+from .packages.parseutils.utils import last_word
 from .packages.pgliterals.main import get_literals
 from .packages.prioritization import PrevalenceCounter
+from .packages.sqlcompletion import (
+    Alias,
+    Column,
+    Database,
+    Datatype,
+    FromClauseItem,
+    Function,
+    Join,
+    JoinCondition,
+    Keyword,
+    NamedQuery,
+    Path,
+    Schema,
+    Special,
+    Table,
+    TableFormat,
+    View,
+    suggest_type,
+)
 
 _logger = logging.getLogger(__name__)
 

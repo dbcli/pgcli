@@ -1,37 +1,53 @@
+import datetime
+from importlib.metadata import version as distribution_version
 import os
 import pathlib
 import platform
 import re
 import tempfile
-import datetime
 from unittest import mock
 
-import pytest
 from click.testing import CliRunner
+import pytest
 
 try:
     import setproctitle
 except ImportError:
     setproctitle = None
 
+from collections import namedtuple
+
+from pgspecial.main import PAGER_ALWAYS, PAGER_LONG_OUTPUT, PAGER_OFF
+from psycopg.conninfo import conninfo_to_dict
+from psycopg.pq import TransactionStatus
+from utils import dbtest, run
+
 from pgcli.main import (
+    COLOR_CODE_REGEX,
+    OutputSettings,
+    PGCli,
     cli,
-    obfuscate_process_password,
     duration_in_words,
     format_output,
     get_connect_timeout,
     get_editor,
     notify_callback,
-    PGCli,
-    OutputSettings,
-    COLOR_CODE_REGEX,
+    obfuscate_process_password,
 )
 from pgcli.pgexecute import PGExecute
-from psycopg.conninfo import conninfo_to_dict
-from psycopg.pq import TransactionStatus
-from pgspecial.main import PAGER_OFF, PAGER_LONG_OUTPUT, PAGER_ALWAYS
-from utils import dbtest, run
-from collections import namedtuple
+
+
+def test_package_version_matches_distribution_metadata():
+    from pgcli import __version__
+
+    assert __version__ == distribution_version("pgcli")
+
+
+def test_version_option_uses_package_metadata():
+    result = CliRunner().invoke(cli, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.output == f"Version: {distribution_version('pgcli')}\n"
 
 
 @pytest.mark.skipif(platform.system() == "Windows", reason="Not applicable in windows")
@@ -969,7 +985,8 @@ def test_edit_named_query():
     """Test \\ne edits/creates a named query via the external editor."""
     from pgspecial.namedqueries import NamedQueries
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    # pgcli keeps its log open, which prevents Windows from deleting this directory.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         config_file = os.path.join(tmpdir, "config")
         with open(config_file, "w") as f:
             f.write("[main]\n")
@@ -1171,3 +1188,20 @@ def test_connect_timeout_config_value_must_be_a_number(tmpdir):
         f.write("[main]\nconnect_timeout = soon\n")
     with pytest.raises(ValueError):
         PGCli(pgclirc_file=rc)
+
+
+@pytest.mark.parametrize(
+    "pattern, expected",
+    [
+        ('"my db"', ("my db", None, None, None)),
+        ('"mydb" "Bob" localhost 5432', ("mydb", "Bob", "localhost", "5432")),
+    ],
+)
+def test_change_db_removes_double_quotes(tmpdir, pattern, expected):
+    cli = PGCli(pgclirc_file=str(tmpdir.join("rcfile")))
+    cli.pgexecute = mock.Mock(extra_args={})
+
+    list(cli.change_db(pattern))
+
+    database, user, host, port = expected
+    cli.pgexecute.connect.assert_called_once_with(database=database, user=user, host=host, port=port)

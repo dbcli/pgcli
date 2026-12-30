@@ -1,6 +1,6 @@
-import pytest
 from prompt_toolkit.completion import Completion
 from prompt_toolkit.document import Document
+import pytest
 from utils import completions_to_set
 
 

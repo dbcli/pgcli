@@ -1,1 +1,3 @@
-__version__ = "4.7.1"
+from importlib.metadata import version as _package_version
+
+__version__ = _package_version("pgcli")

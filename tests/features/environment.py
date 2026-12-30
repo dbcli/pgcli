@@ -8,7 +8,6 @@ import tempfile
 import db_utils as dbutils
 import fixture_utils as fixutils
 import pexpect
-
 from steps import wrappers
 
 
