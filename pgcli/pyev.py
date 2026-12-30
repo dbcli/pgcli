@@ -18,7 +18,7 @@ DESCRIPTIONS = {
     "Index Only Scan": "Finds relevant records based on an Index. Index Only Scans perform a single read operation from the index and do not read from the corresponding table.",
     "Bitmap Heap Scan": "Searches through the pages returned by the Bitmap Index Scan for relevant rows.",
     "Bitmap Index Scan": "Uses a Bitmap Index (index which uses 1 bit per page) to find all relevant pages. Results of this node are fed to the Bitmap Heap Scan.",
-    "CTEScan": "Performs a sequential scan of Common Table Expression (CTE) query results. Note that results of a CTE are materialized (calculated and temporarily stored).",
+    "CTE Scan": "Performs a sequential scan of Common Table Expression (CTE) query results. Note that results of a CTE are materialized (calculated and temporarily stored).",
     "ProjectSet": "ProjectSet appears when the SELECT or ORDER BY clause of the query.  They basically just execute the set-returning function(s) for each tuple until none of the functions return any more records.",
     "Result": "Returns result",
 }
@@ -101,7 +101,7 @@ class Visualizer:
         if plan["Plan Rows"] != 0:
             plan["Planner Row Estimate Factor"] = plan["Actual Rows"] / plan["Plan Rows"]
 
-        if plan["Planner Row Estimate Factor"] < 10:
+        if plan["Planner Row Estimate Factor"] < 1:
             plan["Planner Row Estimate Factor"] = 0
             plan["Planner Row Estimate Direction"] = "Over"
             if plan["Actual Rows"] != 0:
@@ -114,9 +114,10 @@ class Visualizer:
         plan["Actual Cost"] = plan["Total Cost"]
 
         for child in plan.get("Plans", []):
-            if child["Node Type"] != "CTEScan":
+            plan["Actual Cost"] = plan["Actual Cost"] - child["Total Cost"]
+            # The time spent in a CTE is already included in the CTE Scan that reads it.
+            if not child.get("Subplan Name", "").startswith("CTE "):
                 plan["Actual Duration"] = plan["Actual Duration"] - child["Actual Total Time"]
-                plan["Actual Cost"] = plan["Actual Cost"] - child["Total Cost"]
 
         if plan["Actual Cost"] < 0:
             plan["Actual Cost"] = 0
@@ -284,6 +285,8 @@ class Visualizer:
                 )
             )
 
+        # The planner gives a cost of 0 to a query that cannot return rows (WHERE false).
+        total_cost = self.explain["Total Cost"] or 1
         self.string_lines.append(
             self.output_fn(
                 current_prefix,
@@ -291,7 +294,7 @@ class Visualizer:
                 % (
                     "Cost:",
                     self.intcomma(plan["Actual Cost"]),
-                    (plan["Actual Cost"] / self.explain["Total Cost"]) * 100,
+                    (plan["Actual Cost"] / total_cost) * 100,
                 ),
             )
         )
@@ -334,11 +337,11 @@ class Visualizer:
                 )
             )
 
-        if plan.get("Index Condition"):
+        if plan.get("Index Cond"):
             self.string_lines.append(
                 self.output_fn(
                     current_prefix,
-                    "%s %s" % (self.muted_format("condition"), plan["Index Condition"]),
+                    "%s %s" % (self.muted_format("condition"), plan["Index Cond"]),
                 )
             )
 
@@ -355,11 +358,11 @@ class Visualizer:
                 )
             )
 
-        if plan.get("Hash Condition"):
+        if plan.get("Hash Cond"):
             self.string_lines.append(
                 self.output_fn(
                     current_prefix,
-                    "%s %s" % (self.muted_format("on"), plan["Hash Condition"]),
+                    "%s %s" % (self.muted_format("on"), plan["Hash Cond"]),
                 )
             )
 
