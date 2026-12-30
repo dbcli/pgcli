@@ -128,13 +128,16 @@ def extract_column_names(parsed):
 
     if tok_val in ("insert", "update", "delete"):
         # Jump ahead to the RETURNING clause where the list of column names is
-        idx, tok = parsed.token_next_by(idx, (Keyword, "returning"))
+        idx, tok = parsed.token_next_by(m=(Keyword, "returning"), idx=idx)
     elif not tok_val == "select":
         # Must be invalid CTE
         return ()
 
-    # The next token should be either a column name, or a list of column names
+    # The next token should be either a column name, or a list of column names,
+    # possibly preceded by DISTINCT or ALL
     idx, tok = parsed.token_next(idx, skip_ws=True, skip_cm=True)
+    if tok and tok.ttype == Keyword and tok.value.upper() in ("DISTINCT", "ALL"):
+        idx, tok = parsed.token_next(idx, skip_ws=True, skip_cm=True)
     return tuple(t.get_name() for t in _identifiers(tok))
 
 

@@ -7,6 +7,8 @@ Bug fixes:
 * Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
 * Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
+* Fix completion crashing on data-modifying CTEs with a ``RETURNING``
+  clause, and extract column names from CTEs using ``SELECT DISTINCT``.
 
 Internal:
 ----------
