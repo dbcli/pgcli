@@ -77,6 +77,27 @@ def test_connection_still_busy_after_the_cancel_is_closed_then_reopened(executor
     assert query.successful
 
 
+def _send_ctrl_c():
+    """Deliver a Ctrl-C to this process, the way a user's keypress would.
+
+    On Windows os.kill(pid, SIGINT) is TerminateProcess(), which takes the
+    whole pytest process down, and raising SIGINT while _sigint_ignored()
+    holds it at SIG_IGN terminates through the CRT as well. Deliver through
+    a no-op handler instead: the signal trips and is swallowed, which is
+    what SIG_IGN means here. A console event is closer to a real keypress
+    but arrives on another thread at an unpredictable time, and one that
+    lands late interrupts the next test.
+    """
+    if os.name == "nt":
+        previous = signal.signal(signal.SIGINT, lambda *_: None)
+        try:
+            signal.raise_signal(signal.SIGINT)
+        finally:
+            signal.signal(signal.SIGINT, previous)
+    else:
+        os.kill(os.getpid(), signal.SIGINT)
+
+
 def _still_running(connection, pid):
     """Whether backend `pid` is still running its query, given 2s to stop."""
     for _ in range(20):
@@ -149,7 +170,7 @@ def test_ctrl_c_during_the_last_resort_cancel_is_ignored(executor, connection):
     real_cancel = getattr(executor.conn, name)
 
     def cancel_with_ctrl_c(*args, **kwargs):
-        os.kill(os.getpid(), signal.SIGINT)
+        _send_ctrl_c()
         return real_cancel(*args, **kwargs)
 
     with patch.object(executor.conn, name, side_effect=cancel_with_ctrl_c):
