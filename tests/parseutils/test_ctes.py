@@ -76,6 +76,22 @@ def test_extract_column_names_from_returning_clause(sql):
     assert extract_column_names(sql) == ("x", "y")
 
 
+def test_data_modifying_cte_extraction():
+    sql = "WITH t AS (INSERT INTO foo VALUES (1) RETURNING id, name) SELECT * FROM t"
+    ctes, remainder = extract_ctes(sql)
+
+    assert ctes[0].name == "t"
+    assert ctes[0].columns == ("id", "name")
+    assert remainder.strip() == "SELECT * FROM t"
+
+
+def test_cte_extraction_with_distinct():
+    sql = "WITH t AS (SELECT DISTINCT abc, def FROM xxx) SELECT * FROM t"
+    ctes, _ = extract_ctes(sql)
+
+    assert ctes[0].columns == ("abc", "def")
+
+
 def test_simple_cte_extraction():
     sql = "WITH a AS (SELECT abc FROM xxx) SELECT * FROM a"
     start_pos = len("WITH a AS ")
