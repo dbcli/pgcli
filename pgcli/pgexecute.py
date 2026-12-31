@@ -554,15 +554,31 @@ class PGExecute:
                 raise RuntimeError(f"View {spec} does not exist.")
             result = ViewDef(*cur.fetchone())
             if result.relkind == "m":
-                template = "CREATE OR REPLACE MATERIALIZED VIEW {name} AS \n{stmt}"
+                template = "CREATE OR REPLACE MATERIALIZED VIEW {name}{options} AS \n{stmt}"
             else:
-                template = "CREATE OR REPLACE VIEW {name} AS \n{stmt}"
+                template = "CREATE OR REPLACE VIEW {name}{options} AS \n{stmt}"
+
+            # CREATE OR REPLACE VIEW resets everything that it does not mention,
+            # so leaving out the options would silently remove them.
+            options = psycopg.sql.SQL("")
+            if result.reloptions:
+                pairs = (option.partition("=") for option in result.reloptions)
+                options = psycopg.sql.SQL("\n WITH ({})").format(
+                    psycopg.sql.SQL(", ").join(
+                        psycopg.sql.SQL("{}={}").format(psycopg.sql.SQL(name), psycopg.sql.Literal(value)) for name, _, value in pairs
+                    )
+                )
+            stmt = result.viewdef
+            if result.checkoption:
+                stmt = f"{stmt.rstrip().removesuffix(';')}\n WITH {result.checkoption} CHECK OPTION;"
+
             return (
                 psycopg.sql
                 .SQL(template)
                 .format(
                     name=psycopg.sql.Identifier(result.nspname, result.relname),
-                    stmt=psycopg.sql.SQL(result.viewdef),
+                    options=options,
+                    stmt=psycopg.sql.SQL(stmt),
                 )
                 .as_string(self.conn)
             )

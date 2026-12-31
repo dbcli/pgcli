@@ -810,6 +810,27 @@ def test_view_definition(executor):
 
 
 @dbtest
+@pytest.mark.parametrize(
+    "options, check_option",
+    [
+        ("", ""),
+        ("WITH (security_barrier)", ""),
+        ("", "WITH LOCAL CHECK OPTION"),
+        ("WITH (security_barrier=false)", "WITH CASCADED CHECK OPTION"),
+    ],
+)
+def test_view_definition_keeps_options(executor, options, check_option):
+    reloptions = "SELECT reloptions FROM pg_catalog.pg_class WHERE oid = 'vw1'::regclass"
+    run(executor, "create table tbl1 (a text, b numeric)")
+    run(executor, f"create view vw1 {options} AS SELECT * FROM tbl1 WHERE b > 0 {check_option}")
+    before = run(executor, reloptions)
+
+    run(executor, executor.view_definition("vw1"))
+
+    assert run(executor, reloptions) == before
+
+
+@dbtest
 def test_nonexistent_view_definition(executor):
     with pytest.raises(RuntimeError):
         executor.view_definition("there_is_no_such_view")
