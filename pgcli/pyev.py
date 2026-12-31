@@ -116,7 +116,9 @@ class Visualizer:
         for child in plan.get("Plans", []):
             plan["Actual Cost"] = plan["Actual Cost"] - child["Total Cost"]
             # The time spent in a CTE is already included in the CTE Scan that reads it.
-            if not child.get("Subplan Name", "").startswith("CTE "):
+            # That scan is usually further down in the plan, but it can also be this node.
+            subplan = child.get("Subplan Name", "")
+            if not subplan.startswith("CTE ") or subplan == "CTE %s" % plan.get("CTE Name"):
                 plan["Actual Duration"] = plan["Actual Duration"] - child["Actual Total Time"]
 
         if plan["Actual Cost"] < 0:

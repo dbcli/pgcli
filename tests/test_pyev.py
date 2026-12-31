@@ -55,6 +55,13 @@ def test_cte_time_is_not_subtracted_twice():
     assert "Duration: 2.00 ms (10%)" in plan
 
 
+def test_cte_time_is_subtracted_from_the_scan_it_belongs_to():
+    """`WITH recent AS MATERIALIZED (...) SELECT * FROM recent`: the CTE is a child of the only CTE Scan."""
+    cte = make_node("Seq Scan", **{"Parent Relationship": "InitPlan", "Subplan Name": "CTE recent", "Actual Total Time": 12.0})
+    plan = visualize(make_node("CTE Scan", [cte], **{"CTE Name": "recent", "Actual Total Time": 13.0}))
+    assert "Duration: 1.00 ms (5%)" in plan
+
+
 def test_other_init_plan_time_is_subtracted():
     init_plan = make_node("Seq Scan", **{"Parent Relationship": "InitPlan", "Subplan Name": "InitPlan 1", "Actual Total Time": 12.0})
     plan = visualize(make_node("Result", [init_plan], **{"Actual Total Time": 15.0}))
