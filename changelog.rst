@@ -1,6 +1,40 @@
 Upcoming
 ========
 
+Bug fixes:
+----------
+* Speed up completion refresh when loading recent queries (#1721).
+* Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
+* Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
+  so that ``\\c "my db"`` looked for a database whose name includes the quotes.
+* Fix completion crashing on data-modifying CTEs with a ``RETURNING``
+  clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Fix completions for the wrong database after ``\c`` while a completion
+  refresh was still loading: the refresh started over with the connection to
+  the old database. A refresh requested just before the running one ended is
+  no longer lost either
+  ([issue 1691](https://github.com/dbcli/pgcli/issues/1691)).
+
+Internal:
+----------
+* Report the installed package version from distribution metadata.
+
+4.8.1 (2026-12-27)
+==================
+
+Bug fixes:
+----------
+* Fix ``pgcli --version`` reporting 4.7.1 instead of 4.8.0 (#1707).
+
+Internal:
+---------
+* Enable Ruff import sorting.
+* Test and document Linux, macOS, and Windows support, installing libpq for
+  the macOS CI jobs.
+
+4.8.0 (2026-12-27)
+==================
+
 Features:
 ---------
 * Add ``\\cd`` and ``\\ls`` filesystem commands, with path completion for
@@ -10,11 +44,6 @@ Features:
 
 Bug fixes:
 ----------
-* Fix completions for the wrong database after ``\c`` while a completion
-  refresh was still loading: the refresh started over with the connection to
-  the old database. A refresh requested just before the running one ended is
-  no longer lost either
-  ([issue 1691](https://github.com/dbcli/pgcli/issues/1691)).
 * Fix ``COPY ... TO STDOUT`` and ``COPY ... FROM STDIN`` (instead of ``\copy``)
   leaving the connection stuck: every later query failed with "another command
   is already in progress" and quitting asked about an ongoing transaction.
@@ -37,6 +66,12 @@ Bug fixes:
 
 Internal:
 ---------
+* Add Documentation and Source project URLs and configure daily Dependabot
+  updates with a seven-day cooldown.
+* Use ``uv`` consistently in contributor setup instructions.
+* Move tox environment configuration into ``pyproject.toml``.
+* Move development dependencies into a non-published ``dev`` group.
+* Add repository-wide guidance for coding agents.
 * Add a "Before Opening a Pull Request" section to the development guide,
   and a matching item to the pull request checklist.
 * Require ``cli_helpers >= 2.15.2``. That release aligns vertical (expanded)
@@ -46,6 +81,7 @@ Internal:
 * CI refreshes the apt lists before installing pgbouncer: with the stale
   lists of an older runner image, ``libevent`` gave a 404 and every job
   failed.
+* Add openSUSE Tumbleweed install command to the README.
 
 4.7.1 (2026-09-20)
 ==================

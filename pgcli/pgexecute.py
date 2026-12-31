@@ -1,18 +1,19 @@
+from collections import namedtuple
 import ipaddress
 import logging
-import traceback
-from collections import namedtuple
 import re
+import traceback
+
 import pgspecial as special
 import psycopg
-import psycopg.sql
 from psycopg.conninfo import make_conninfo
+import psycopg.sql
 import sqlparse
 
 sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
 sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
 
-from .packages.parseutils.meta import FunctionMetadata, ForeignKey
+from .packages.parseutils.meta import ForeignKey, FunctionMetadata
 
 _logger = logging.getLogger(__name__)
 

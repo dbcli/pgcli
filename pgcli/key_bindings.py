@@ -1,13 +1,14 @@
 import logging
+
 from prompt_toolkit.enums import EditingMode
-from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.filters import (
     completion_is_selected,
-    is_searching,
     has_completions,
     has_selection,
+    is_searching,
     vi_mode,
 )
+from prompt_toolkit.key_binding import KeyBindings
 
 from .pgbuffer import buffer_should_be_handled, safe_multi_line_mode
 

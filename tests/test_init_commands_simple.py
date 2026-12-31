@@ -1,7 +1,7 @@
-import pytest
 from click.testing import CliRunner
+import pytest
 
-from pgcli.main import cli, PGCli
+from pgcli.main import PGCli, cli
 
 
 @pytest.fixture

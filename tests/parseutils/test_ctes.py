@@ -1,10 +1,11 @@
 import pytest
 from sqlparse import parse
+
+from pgcli.packages.parseutils.ctes import extract_column_names as _extract_column_names
 from pgcli.packages.parseutils.ctes import (
-    token_start_pos,
     extract_ctes,
     isolate_query_ctes,
-    extract_column_names as _extract_column_names,
+    token_start_pos,
 )
 
 
@@ -73,6 +74,22 @@ def test_table_qualified_column_name_extraction():
 )
 def test_extract_column_names_from_returning_clause(sql):
     assert extract_column_names(sql) == ("x", "y")
+
+
+def test_data_modifying_cte_extraction():
+    sql = "WITH t AS (INSERT INTO foo VALUES (1) RETURNING id, name) SELECT * FROM t"
+    ctes, remainder = extract_ctes(sql)
+
+    assert ctes[0].name == "t"
+    assert ctes[0].columns == ("id", "name")
+    assert remainder.strip() == "SELECT * FROM t"
+
+
+def test_cte_extraction_with_distinct():
+    sql = "WITH t AS (SELECT DISTINCT abc, def FROM xxx) SELECT * FROM t"
+    ctes, _ = extract_ctes(sql)
+
+    assert ctes[0].columns == ("abc", "def")
 
 
 def test_simple_cte_extraction():

@@ -6,7 +6,8 @@ registry is global, so redefining them here would raise AmbiguousStep.
 """
 
 import subprocess
-from behave import when, then
+
+from behave import then, when
 
 
 @when('we run pgcli with -c "{command}"')

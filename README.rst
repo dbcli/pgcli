@@ -27,6 +27,7 @@ A REPL for Postgres
 |Build Status| |CodeCov| |PyPI| |netlify|
 
 This is a postgres client that does auto-completion and syntax highlighting.
+pgcli supports Linux, macOS, and Windows with Python 3.11 through 3.15.
 
 Home Page: https://pgcli.com
 
@@ -47,6 +48,7 @@ If you already know how to install python packages, then you can simply do:
     or
 
     $ sudo apt-get install pgcli # Only on Debian based Linux (e.g. Ubuntu, Mint, etc)
+    $ sudo zypper install python3-pgcli # Only on openSUSE Tumbleweed
     $ brew install pgcli  # Only on macOS
 
 If you don't know how to install python packages, please check the
