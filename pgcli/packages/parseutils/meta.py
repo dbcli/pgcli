@@ -1,6 +1,6 @@
 from collections import namedtuple
 
-_ColumnMetadata = namedtuple("ColumnMetadata", ["name", "datatype", "foreignkeys", "default", "has_default"])
+_ColumnMetadata = namedtuple("ColumnMetadata", ["name", "datatype", "foreignkeys", "default", "has_default"])  # type: ignore[name-match]
 
 
 def ColumnMetadata(name, datatype, foreignkeys=None, default=None, has_default=False):

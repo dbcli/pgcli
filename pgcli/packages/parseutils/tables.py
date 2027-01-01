@@ -4,11 +4,11 @@ import sqlparse
 from sqlparse.sql import Function, Identifier, IdentifierList
 from sqlparse.tokens import DML, Keyword, Punctuation
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 TableReference = namedtuple("TableReference", ["schema", "name", "alias", "is_function"])
-TableReference.ref = property(
+TableReference.ref = property(  # type: ignore[attr-defined]
     lambda self: self.alias or (self.name if self.name.islower() or self.name[0] == '"' else '"' + self.name + '"')
 )
 

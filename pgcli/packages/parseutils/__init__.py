@@ -1,7 +1,9 @@
+from collections.abc import Collection, Iterable
+
 import sqlparse
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 BASE_KEYWORDS = [
     "drop",
@@ -14,13 +16,13 @@ BASE_KEYWORDS = [
 ALL_KEYWORDS = BASE_KEYWORDS + ["update"]
 
 
-def query_starts_with(formatted_sql, prefixes):
+def query_starts_with(formatted_sql: str, prefixes: Iterable[str]) -> bool:
     """Check if the query starts with any item from *prefixes*."""
     prefixes = [prefix.lower() for prefix in prefixes]
     return bool(formatted_sql) and formatted_sql.split()[0] in prefixes
 
 
-def query_is_unconditional_update(query):
+def query_is_unconditional_update(query: str) -> bool:
     """Check if the query starts with UPDATE and contains no top-level WHERE clause.
 
     Uses sqlparse's parse tree (rather than naive whitespace splitting) so that
@@ -41,7 +43,7 @@ def query_is_unconditional_update(query):
     return not any(isinstance(token, sqlparse.sql.Where) for token in statement.tokens)
 
 
-def is_destructive(queries, keywords):
+def is_destructive(queries: str, keywords: Collection[str]) -> bool:
     """Returns if any of the queries in *queries* is destructive."""
     for query in sqlparse.split(queries):
         if query:
@@ -53,7 +55,7 @@ def is_destructive(queries, keywords):
     return False
 
 
-def parse_destructive_warning(warning_level):
+def parse_destructive_warning(warning_level: str | list[str] | None) -> list[str]:
     """Converts a deprecated destructive warning option to a list of command keywords."""
     if not warning_level:
         return []

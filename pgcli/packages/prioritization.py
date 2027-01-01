@@ -6,13 +6,13 @@ from sqlparse.tokens import Name
 
 from .pgliterals.main import get_literals
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 white_space_regex = re.compile("\\s+", re.MULTILINE)
 
 
-def _compile_regex(keyword):
+def _compile_regex(keyword: str) -> re.Pattern[str]:
     # Surround the keyword with word boundaries and replace interior whitespace
     # with whitespace wildcards
     pattern = "\\b" + white_space_regex.sub(r"\\s+", keyword) + "\\b"
@@ -26,24 +26,24 @@ phrase_regexs = {kw: regex for kw, regex in keyword_regexs.items() if not word_r
 
 
 class PrevalenceCounter:
-    def __init__(self):
-        self.keyword_counts = defaultdict(int)
-        self.name_counts = defaultdict(int)
+    def __init__(self) -> None:
+        self.keyword_counts: defaultdict[str, int] = defaultdict(int)
+        self.name_counts: defaultdict[str, int] = defaultdict(int)
 
-    def update(self, text):
+    def update(self, text: str) -> None:
         self.update_keywords(text)
         self.update_names(text)
 
-    def update_names(self, text):
+    def update_names(self, text: str) -> None:
         for parsed in sqlparse.parse(text):
             for token in parsed.flatten():
                 if token.ttype in Name:
                     self.name_counts[token.value] += 1
 
-    def clear_names(self):
+    def clear_names(self) -> None:
         self.name_counts = defaultdict(int)
 
-    def update_keywords(self, text):
+    def update_keywords(self, text: str) -> None:
         # Uppercasing is equivalent to re.IGNORECASE only for ASCII input.
         patterns = keyword_regexs
         if text.isascii():
@@ -58,8 +58,8 @@ class PrevalenceCounter:
             for _ in regex.finditer(text):
                 self.keyword_counts[keyword] += 1
 
-    def keyword_count(self, keyword):
+    def keyword_count(self, keyword: str) -> int:
         return self.keyword_counts[keyword]
 
-    def name_count(self, name):
+    def name_count(self, name: str) -> int:
         return self.name_counts[name]

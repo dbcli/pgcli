@@ -4,8 +4,8 @@ import sqlparse
 from sqlparse.sql import Identifier
 from sqlparse.tokens import Error, Token
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 cleanup_regex = {
     # This matches only alphanumerics and underscores.

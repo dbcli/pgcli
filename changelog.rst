@@ -13,6 +13,7 @@ Bug fixes:
 Internal:
 ----------
 * Report the installed package version from distribution metadata.
+* Add incremental mypy checks for the production package to CI.
 
 4.8.1 (2026-12-27)
 ==================

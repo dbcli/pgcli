@@ -189,6 +189,17 @@ Coding Style
 
 ``pgcli`` uses `ruff <https://github.com/astral-sh/ruff>`_ to format the source code.
 
+Type Checking
+-------------
+
+Run the mypy checks with::
+
+    uv run tox -e type
+
+The check covers the production package. Type annotations are being added
+incrementally, so unannotated function bodies are not yet checked throughout
+the package. Fully annotated modules enforce annotations on all functions.
+
 Releases
 --------
 

@@ -92,6 +92,10 @@ jobs:
       - name: Run style checks
         run: uv run tox -e style
 
+      - name: Run type checks
+        if: matrix.python-version == '3.11'
+        run: uv run tox -e type
+
   platform-tests:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}

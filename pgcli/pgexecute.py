@@ -10,8 +10,8 @@ from psycopg.conninfo import make_conninfo
 import psycopg.sql
 import sqlparse
 
-sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None  # type: ignore[assignment]
+sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None  # type: ignore[assignment]
 
 from .packages.parseutils.meta import ForeignKey, FunctionMetadata
 
