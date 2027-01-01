@@ -108,3 +108,33 @@ def test_output_sql_update():
         "WHERE \"id\" = '1';",
     ]
     assert expected == output_list
+
+
+def test_escape_for_sql_statement_str_with_quote():
+    assert escape_for_sql_statement("O'Brien") == "'O''Brien'"
+
+
+def test_escape_for_sql_statement_str_with_doubled_quote():
+    assert escape_for_sql_statement("a''b") == "'a''''b'"
+
+
+def test_escape_for_sql_statement_str_with_backslash():
+    # A backslash is not an escape character inside a standard SQL literal.
+    assert escape_for_sql_statement("C:\\path") == "'C:\\path'"
+
+
+def test_escape_for_sql_statement_str_with_statement_break():
+    assert (
+        escape_for_sql_statement("x'); drop table people; --")
+        == "'x''); drop table people; --'"
+    )
+
+
+def test_output_sql_insert_escapes_quotes():
+    global formatter
+    formatter = TabularOutputFormatter
+    register_new_formatter(formatter)
+
+    formatter.query = "select id, name from people"
+    rows = list(adapter([[1, "O'Brien"]], ["id", "name"], table_format="sql-insert"))
+    assert "'O''Brien'" in "".join(rows)
