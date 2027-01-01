@@ -43,12 +43,14 @@ def remove_beginning_comments(command):
 
 def register_typecasters(connection):
     """Casts date and timestamp values to string, resolves issues with out-of-range
-    dates (e.g. BC) which psycopg can't handle"""
+    dates (e.g. BC) which psycopg can't handle, and with the months of an interval,
+    which a timedelta can only count as 30 days"""
     for forced_text_type in [
         "date",
         "time",
         "timestamp",
         "timestamptz",
+        "interval",
         "bytea",
         "json",
         "jsonb",

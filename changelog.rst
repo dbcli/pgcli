@@ -16,6 +16,10 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Show intervals as PostgreSQL sends them. Months and years were turned into days,
+  so that ``1 mon`` was shown as ``30 days, 0:00:00``, and ``intervalstyle`` was
+  ignored or failed ([issue 840](https://github.com/dbcli/pgcli/issues/840),
+  [issue 1256](https://github.com/dbcli/pgcli/issues/1256)).
 
 Internal:
 ----------
