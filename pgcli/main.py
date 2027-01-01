@@ -2255,9 +2255,11 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
         formatted = formatter.format_output(cur, headers, **output_kwargs)
         if isinstance(formatted, str):
             formatted = iter(formatted.splitlines())
-        first_line = next(formatted)
-        formatted = itertools.chain([first_line], formatted)
-        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line)) > max_width and not settings.tuples_only:
+        # Formats without a header can yield no lines for an empty result.
+        first_line = next(formatted, None)
+        if first_line is not None:
+            formatted = itertools.chain([first_line], formatted)
+        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line or "")) > max_width and not settings.tuples_only:
             formatted = formatter.format_output(
                 cur,
                 headers,

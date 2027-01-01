@@ -3,6 +3,8 @@ Upcoming
 
 Bug fixes:
 ----------
+* Show ``SELECT 0`` when a query returns no rows in expanded output or another
+  format without headers. Nothing was shown, and ``-c`` and ``-f`` skipped the rest.
 * Speed up completion refresh when loading recent queries (#1721).
 * Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
 * Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
