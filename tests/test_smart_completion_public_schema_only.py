@@ -978,6 +978,58 @@ def test_cte_qualified_columns(completer, text):
     assert completions_to_set(expected) == completions_to_set(result)
 
 
+@parametrize("completer", completers(casing=False, qualify=qual))
+@parametrize(
+    "text,expected_cols",
+    [
+        (
+            "WITH active_users AS (SELECT id, email FROM users) SELECT  FROM active_users au JOIN orders o ON au.id = o.id",
+            ["au.id", "au.email"],
+        ),
+        (
+            "WITH active_users AS (SELECT id, email FROM users) SELECT  FROM active_users JOIN orders ON active_users.id = orders.id",
+            ["active_users.id", "active_users.email"],
+        ),
+        (
+            "WITH active_users AS (SELECT id, email FROM users) SELECT  FROM active_users a1 JOIN active_users a2 ON a1.id = a2.id",
+            ["a1.id", "a1.email", "a2.id", "a2.email"],
+        ),
+    ],
+)
+def test_cte_qualified_column_suggestions(completer, text, expected_cols):
+    result = get_result(completer, text, text.rindex("SELECT ") + len("SELECT "))
+    result_set = completions_to_set(result)
+    assert completions_to_set([column(col) for col in expected_cols]) <= result_set
+    assert completions_to_set([column("CTE.id"), column("CTE.email")]).isdisjoint(result_set)
+
+
+@parametrize("completer", completers(casing=False, qualify=qual))
+def test_cte_wildcard_expansion_uses_cte_alias(completer):
+    text = "WITH active_users AS (SELECT id, email FROM users) SELECT * FROM active_users au JOIN orders o ON au.id = o.id"
+    result = get_result(completer, text, text.index("*") + 1)
+    expected = [wildcard_expansion("au.id, au.email, o.id, o.ordered_date, o.status, o.email")]
+    assert expected == result
+
+
+@parametrize("completer", completers(casing=False, qualify=qual))
+@parametrize(
+    "text,expected_cols",
+    [
+        (
+            "WITH active_users AS (SELECT id, email FROM users) SELECT * FROM orders JOIN active_users USING (",
+            [column("id"), column("email")],
+        ),
+        (
+            "WITH active_users AS (SELECT id, email FROM users) SELECT * FROM active_users a1 JOIN active_users a2 USING (",
+            [column("id"), column("email")],
+        ),
+    ],
+)
+def test_cte_join_using_columns(completer, text, expected_cols):
+    result = get_result(completer, text)
+    assert completions_to_set(expected_cols) == completions_to_set(result)
+
+
 @parametrize(
     "keyword_casing,expected,texts",
     [

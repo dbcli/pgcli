@@ -904,7 +904,7 @@ class PGCompleter(Completer):
         :return: {TableReference:{colname:ColumnMetaData}}
 
         """
-        ctes = {normalize_ref(t.name): t.columns for t in local_tbls}
+        ctes = {normalize_ref(t.name): tuple(t.columns) for t in local_tbls}
         columns = OrderedDict()
         meta = self.dbmetadata
 
@@ -918,7 +918,7 @@ class PGCompleter(Completer):
             # Local tables should shadow database tables
             if tbl.schema is None and normalize_ref(tbl.name) in ctes:
                 cols = ctes[normalize_ref(tbl.name)]
-                addcols(None, tbl.name, "CTE", tbl.alias, cols)
+                addcols(None, tbl.name, tbl.alias, "CTE", cols)
                 continue
             schemas = [tbl.schema] if tbl.schema else self.search_path
             for schema in schemas:
