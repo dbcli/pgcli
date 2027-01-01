@@ -3,6 +3,8 @@ Upcoming
 
 Bug fixes:
 ----------
+* Complete columns for unquoted upper-case table names in comma-separated
+  ``FROM`` lists, just as for a single table (#1662).
 * Speed up completion refresh when loading recent queries (#1721).
 * Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
 * Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
