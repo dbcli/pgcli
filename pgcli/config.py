@@ -1,9 +1,10 @@
-import shutil
 import os
+from os.path import dirname, exists, expanduser
 import platform
-from os.path import expanduser, exists, dirname
 import re
+import shutil
 from typing import TextIO
+
 from configobj import ConfigObj
 
 

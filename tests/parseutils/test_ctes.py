@@ -1,9 +1,11 @@
 import pytest
 from sqlparse import parse
+
+from pgcli.packages.parseutils.ctes import extract_column_names as _extract_column_names
 from pgcli.packages.parseutils.ctes import (
-    token_start_pos,
     extract_ctes,
-    extract_column_names as _extract_column_names,
+    isolate_query_ctes,
+    token_start_pos,
 )
 
 
@@ -74,6 +76,22 @@ def test_extract_column_names_from_returning_clause(sql):
     assert extract_column_names(sql) == ("x", "y")
 
 
+def test_data_modifying_cte_extraction():
+    sql = "WITH t AS (INSERT INTO foo VALUES (1) RETURNING id, name) SELECT * FROM t"
+    ctes, remainder = extract_ctes(sql)
+
+    assert ctes[0].name == "t"
+    assert ctes[0].columns == ("id", "name")
+    assert remainder.strip() == "SELECT * FROM t"
+
+
+def test_cte_extraction_with_distinct():
+    sql = "WITH t AS (SELECT DISTINCT abc, def FROM xxx) SELECT * FROM t"
+    ctes, _ = extract_ctes(sql)
+
+    assert ctes[0].columns == ("abc", "def")
+
+
 def test_simple_cte_extraction():
     sql = "WITH a AS (SELECT abc FROM xxx) SELECT * FROM a"
     start_pos = len("WITH a AS ")
@@ -82,6 +100,42 @@ def test_simple_cte_extraction():
 
     assert tuple(ctes) == (("a", ("abc",), start_pos, stop_pos),)
     assert remainder.strip() == "SELECT * FROM a"
+
+
+def test_cte_extraction_with_column_list():
+    sql = "WITH a(b, c) AS (SELECT x, y FROM xxx) SELECT * FROM a"
+    start_pos = len("WITH a(b, c) AS ")
+    stop_pos = len("WITH a(b, c) AS (SELECT x, y FROM xxx)")
+    ctes, remainder = extract_ctes(sql)
+
+    assert tuple(ctes) == (("a", ("b", "c"), start_pos, stop_pos),)
+    assert remainder.strip() == "SELECT * FROM a"
+
+
+def test_cte_extraction_with_partial_column_list():
+    sql = "WITH t(a) AS (SELECT 1 AS x, 2 AS y) SELECT * FROM t"
+    start_pos = len("WITH t(a) AS ")
+    stop_pos = len("WITH t(a) AS (SELECT 1 AS x, 2 AS y)")
+    ctes, remainder = extract_ctes(sql)
+
+    assert tuple(ctes) == (("t", ("a", "y"), start_pos, stop_pos),)
+    assert remainder.strip() == "SELECT * FROM t"
+
+
+def test_cte_extraction_with_longer_column_list():
+    sql = "WITH t(a, b, c) AS (SELECT 1 AS x, 2 AS y) SELECT * FROM t"
+    ctes, _ = extract_ctes(sql)
+
+    assert ctes[0].columns == ("a", "b", "c")
+
+
+def test_partial_column_list_in_completion_metadata():
+    full_text = "WITH t(a) AS (SELECT 1 AS x, 2 AS y) SELECT t. FROM t"
+    text_before_cursor = "WITH t(a) AS (SELECT 1 AS x, 2 AS y) SELECT t."
+
+    _, _, meta = isolate_query_ctes(full_text, text_before_cursor)
+
+    assert [c.name for c in meta[0].columns] == ["a", "y"]
 
 
 def test_cte_extraction_around_comments():

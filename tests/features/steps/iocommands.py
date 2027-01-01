@@ -1,7 +1,7 @@
 import os
 import os.path
 
-from behave import when, then
+from behave import then, when
 import wrappers
 
 

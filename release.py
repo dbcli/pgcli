@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 """A script to publish a release of pgcli to PyPI."""
 
-import io
+from importlib.metadata import version as get_package_version
+from optparse import OptionParser
 import re
 import subprocess
 import sys
-from optparse import OptionParser
 
 import click
 
@@ -44,15 +44,6 @@ def run_step(*args):
         subprocess.check_output(cmd)
 
 
-def version(version_file):
-    _version_re = re.compile(r'__version__\s+=\s+(?P<quote>[\'"])(?P<version>.*)(?P=quote)')
-
-    with io.open(version_file, encoding="utf-8") as f:
-        ver = _version_re.search(f.read()).group("version")
-
-    return ver
-
-
 def get_merged_prs_since_last_tag():
     """Get list of PR numbers and titles merged since the last tag."""
     try:
@@ -80,7 +71,7 @@ def get_merged_prs_since_last_tag():
     return result
 
 
-def commit_for_release(version_file, ver):
+def commit_for_release(ver):
     pr_numbers = get_merged_prs_since_last_tag()
     pr_list = ""
     if pr_numbers:
@@ -190,7 +181,7 @@ if __name__ == "__main__":
     # ]
     # checklist(checks)
 
-    ver = version("pgcli/__init__.py")
+    ver = get_package_version("pgcli")
     print("Releasing Version:", ver)
 
     parser = OptionParser()
@@ -218,7 +209,7 @@ if __name__ == "__main__":
     if not click.confirm("Are you sure?", default=False):
         sys.exit(1)
 
-    commit_for_release("pgcli/__init__.py", ver)
+    commit_for_release(ver)
     create_git_tag("v{}".format(ver))
     push_to_github()
     push_tags_to_github()

@@ -4,7 +4,7 @@ Each step is defined by the string decorating it.
 This string is used to call the step in "*.feature" file.
 """
 
-from behave import when, then
+from behave import then, when
 import wrappers
 
 

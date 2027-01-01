@@ -2,6 +2,19 @@ Development Guide
 -----------------
 This is a guide for developers who would like to contribute to this project.
 
+Before Opening a Pull Request
+-----------------------------
+
+Reviews are done by volunteers in their spare time. Please check first:
+
+* Search the open and closed issues and pull requests for the same topic.
+* If there is none, open an issue.
+* If there is an issue but no pull request, say on the issue that you are
+  working on a fix, and link your pull request there when you open it.
+* If there is a pull request already, comment on it instead of opening a new
+  one. If you still think a separate one is better, open it and link the
+  existing one, saying how they differ.
+
 GitHub Workflow
 ---------------
 
@@ -46,7 +59,7 @@ Set up [uv](https://docs.astral.sh/uv/getting-started/installation/) for develop
     uv venv
     source .venv/bin/activate
 
-Once the virtualenv is activated, install pgcli using pip as follows:
+Once the virtualenv is activated, install pgcli using uv as follows:
 
 ::
 
@@ -57,9 +70,9 @@ Once the virtualenv is activated, install pgcli using pip as follows:
     $ uv pip install -e .
 
 This will install the necessary dependencies as well as install pgcli from the
-working folder into the virtualenv. By installing it using `pip install -e`
-we've linked the pgcli installation with the working copy. Any changes made
-to the code are immediately available in the installed version of pgcli. This
+working folder into the virtualenv. By installing with ``uv pip install -e .``,
+we've linked the pgcli installation with the working copy. Any changes made to
+the code are immediately available in the installed version of pgcli. This
 makes it easy to change something in the code, launch pgcli and check the
 effects of your changes.
 
@@ -121,7 +134,7 @@ in the ``tests`` directory.  An example::
 First, install the requirements for testing:
 
 ::
-    $ uv pip install ".[dev]"
+    $ uv pip install --group dev
 
 Ensure that the database user has permissions to create and drop test databases
 by checking your ``pg_hba.conf`` file. The default user should be ``postgres``
@@ -141,7 +154,10 @@ After that:
     $ cd pgcli/tests
     $ behave
 
-Note that these ``behave`` tests do not currently work when developing on Windows due to pexpect incompatibility.
+These ``behave`` integration tests currently run in CI on Linux only; they do
+not work on Windows because of ``pexpect`` incompatibility. Unit tests run on
+Linux for every supported Python version and on macOS and Windows for Python
+3.11 and 3.15.
 
 To see stdout/stderr, use the following command:
 

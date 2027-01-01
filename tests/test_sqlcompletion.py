@@ -1,21 +1,22 @@
+import pytest
+
+from pgcli.packages.parseutils.tables import TableReference
 from pgcli.packages.sqlcompletion import (
-    suggest_type,
-    Special,
-    Database,
-    Schema,
-    Table,
+    Alias,
     Column,
-    View,
-    Keyword,
+    Database,
+    Datatype,
     FromClauseItem,
     Function,
-    Datatype,
-    Alias,
-    JoinCondition,
     Join,
+    JoinCondition,
+    Keyword,
+    Schema,
+    Special,
+    Table,
+    View,
+    suggest_type,
 )
-from pgcli.packages.parseutils.tables import TableReference
-import pytest
 
 
 def cols_etc(table, schema=None, alias=None, is_function=False, parent=None, last_keyword=None):

@@ -1,24 +1,23 @@
 from metadata import (
     MetaData,
     alias,
-    name_join,
+    column,
     fk_join,
+    function,
+    get_result,
     join,
     keyword,
+    name_join,
+    no_qual,
+    parametrize,
+    qual,
     schema,
     table,
     view,
-    function,
-    column,
     wildcard_expansion,
-    get_result,
-    qual,
-    no_qual,
-    parametrize,
 )
 from prompt_toolkit.completion import Completion
 from utils import completions_to_set
-
 
 metadata = {
     "tables": {

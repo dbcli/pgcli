@@ -1,13 +1,14 @@
 import re
 from textwrap import dedent
+from unittest.mock import MagicMock, patch
 
+from pgspecial.main import NO_QUERY, PGSpecial
 import psycopg
 import pytest
-from unittest.mock import patch, MagicMock
-from pgspecial.main import PGSpecial, NO_QUERY
-from utils import run, dbtest, requires_json, requires_jsonb
+from utils import dbtest, requires_json, requires_jsonb, run
 
-from pgcli.main import PGCli, exception_formatter as main_exception_formatter
+from pgcli.main import PGCli
+from pgcli.main import exception_formatter as main_exception_formatter
 from pgcli.packages.parseutils.meta import FunctionMetadata
 
 
@@ -642,6 +643,96 @@ def test_on_error_stop(executor, exception_formatter):
     sql = "select 1; error; select 1;"
     result = list(executor.run(sql, on_error_resume=False, exception_formatter=exception_formatter))
     assert len(result) == 2
+
+
+@dbtest
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "copy (select 1) to stdout",
+        "copy (select generate_series(1, 10000)) to stdout csv",
+        "copy test from stdin",
+    ],
+)
+def test_copy_stdout_stdin_does_not_break_connection(executor, exception_formatter, sql):
+    run(executor, "create table test(a text)")
+    try:
+        result = run(executor, sql, exception_formatter=exception_formatter)
+        assert "use \\copy instead" in result[-1]
+        assert not executor.valid_transaction()
+        assert run(executor, "select 42", join=True) == dedent(
+            """\
+            +----------+
+            | ?column? |
+            |----------|
+            | 42       |
+            +----------+
+            SELECT 1"""
+        )
+    finally:
+        # A connection stuck in COPY keeps its locks, which would block the
+        # fixture from dropping the tables.
+        executor.conn.close()
+
+
+@dbtest
+def test_copy_stdout_keeps_open_transaction(executor, exception_formatter):
+    try:
+        run(executor, "begin")
+        run(executor, "copy (select 1) to stdout", exception_formatter=exception_formatter)
+        assert executor.conn.info.transaction_status == psycopg.pq.TransactionStatus.INTRANS
+        run(executor, "rollback")
+        assert executor.conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    finally:
+        executor.conn.close()
+
+
+@dbtest
+def test_copy_stdout_is_cancelled_outside_a_transaction(executor, exception_formatter, monkeypatch):
+    # Without the cancel, the error waits until every row has been read and discarded.
+    cancels = []
+    cancel = executor.conn.cancel
+    monkeypatch.setattr(executor.conn, "cancel", lambda: cancels.append(1) or cancel())
+    try:
+        result = run(executor, "copy (select generate_series(1, 1000000)) to stdout", exception_formatter=exception_formatter)
+        assert "use \\copy instead" in result[-1]
+        assert cancels == [1]
+        assert run(executor, "select 1", join=True).endswith("SELECT 1")
+    finally:
+        executor.conn.close()
+
+
+@dbtest
+def test_copy_stdout_in_a_transaction_keeps_its_work(executor, exception_formatter, monkeypatch):
+    # A cancel would abort the transaction, so the commit would roll back the insert.
+    cancels = []
+    cancel = executor.conn.cancel
+    monkeypatch.setattr(executor.conn, "cancel", lambda: cancels.append(1) or cancel())
+    try:
+        run(executor, "create table test(a text)")
+        run(executor, "begin")
+        run(executor, "insert into test values ('kept')")
+        run(executor, "copy (select generate_series(1, 1000)) to stdout", exception_formatter=exception_formatter)
+        assert cancels == []
+        run(executor, "commit")
+        assert run(executor, "select a from test", join=True).endswith("SELECT 1")
+    finally:
+        executor.conn.close()
+
+
+@dbtest
+@pytest.mark.parametrize(
+    ("sql", "error"),
+    [
+        ("select from", psycopg.errors.SyntaxError),
+        ("select * from no_such_table", psycopg.errors.UndefinedTable),
+    ],
+)
+def test_other_programming_errors_are_not_rewritten(executor, sql, error):
+    with pytest.raises(error) as excinfo:
+        list(executor.run(sql))
+    assert "\\copy" not in str(excinfo.value)
+    assert run(executor, "select 1", join=True).endswith("SELECT 1")
 
 
 # @dbtest

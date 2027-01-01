@@ -1,22 +1,18 @@
-from zoneinfo import ZoneInfoNotFoundError
-from configobj import ConfigObj, ParseError
-from pgspecial.namedqueries import NamedQueries
-from .config import skip_initial_comment
-
 import atexit
-import os
-import re
-import sys
-import traceback
-import logging
-import threading
-import shutil
-import functools
 import datetime as dt
+import functools
 import itertools
+import logging
+import os
 import pathlib
 import platform
-from time import time, sleep
+import re
+import shutil
+import sys
+import threading
+from time import sleep, time
+import traceback
+from zoneinfo import ZoneInfoNotFoundError
 
 from cli_helpers.tabular_output import TabularOutputFormatter
 from cli_helpers.tabular_output.preprocessors import (
@@ -25,68 +21,68 @@ from cli_helpers.tabular_output.preprocessors import (
     format_timestamps,
 )
 from cli_helpers.utils import strip_ansi
-from .explain_output_formatter import ExplainOutputFormatter
 import click
+from configobj import ConfigObj, ParseError
+from pgspecial.namedqueries import NamedQueries
 import sqlparse
 from sqlparse import tokens as sqlparse_tokens
 import tzlocal
+
+from .config import skip_initial_comment
+from .explain_output_formatter import ExplainOutputFormatter
 
 try:
     import setproctitle
 except ImportError:
     setproctitle = None
+import pgspecial as special
+from pgspecial.main import NO_QUERY, PAGER_LONG_OUTPUT, PAGER_OFF, PGSpecial
+from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from prompt_toolkit.completion import DynamicCompleter, ThreadedCompleter
-from prompt_toolkit.enums import DEFAULT_BUFFER, EditingMode
-from prompt_toolkit.shortcuts import PromptSession, CompleteStyle
+from prompt_toolkit.cursor_shapes import ModalCursorShapeConfig
 from prompt_toolkit.document import Document
+from prompt_toolkit.enums import DEFAULT_BUFFER, EditingMode
 from prompt_toolkit.filters import HasFocus, IsDone
 from prompt_toolkit.formatted_text import ANSI
-from prompt_toolkit.lexers import PygmentsLexer
+from prompt_toolkit.history import FileHistory
 from prompt_toolkit.layout.processors import (
     ConditionalProcessor,
     HighlightMatchingBracketProcessor,
     TabsProcessor,
 )
-from prompt_toolkit.history import FileHistory
-from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
-from prompt_toolkit.cursor_shapes import ModalCursorShapeConfig
+from prompt_toolkit.lexers import PygmentsLexer
+from prompt_toolkit.shortcuts import CompleteStyle, PromptSession
 from pygments.lexers.sql import PostgresLexer
 
-from pgspecial.main import PGSpecial, NO_QUERY, PAGER_OFF, PAGER_LONG_OUTPUT
-import pgspecial as special
-
 from . import auth
-from .pgcompleter import PGCompleter
-from .pgtoolbar import create_toolbar_tokens_func
-from .pgstyle import style_factory, style_factory_output
-from .pgexecute import PGExecute
+from .__init__ import __version__
 from .completion_refresher import CompletionRefresher
 from .config import (
-    get_casing_file,
-    load_config,
     config_location,
     ensure_dir_exists,
+    get_casing_file,
     get_config,
     get_config_filename,
+    load_config,
 )
 from .key_bindings import pgcli_bindings
 from .packages.formatter.sqlformatter import register_new_formatter
+from .packages.parseutils import is_destructive, parse_destructive_warning
 from .packages.prompt_utils import confirm, confirm_destructive_query
-from .packages.parseutils import is_destructive
-from .packages.parseutils import parse_destructive_warning
-from .__init__ import __version__
+from .pgcompleter import PGCompleter
+from .pgexecute import PGExecute
+from .pgstyle import style_factory, style_factory_output
+from .pgtoolbar import create_toolbar_tokens_func
 
 click.disable_unicode_literals_warning = True
 
+from collections import namedtuple
+from getpass import getuser
 from urllib.parse import urlparse
 
-from getpass import getuser
-
-from psycopg import DatabaseError, OperationalError, InterfaceError, Notify
-from psycopg.conninfo import make_conninfo, conninfo_to_dict
+from psycopg import DatabaseError, InterfaceError, Notify, OperationalError
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.errors import Diagnostic
-
-from collections import namedtuple
 
 try:
     import sshtunnel
@@ -568,7 +564,7 @@ class PGCli:
             # Get all the parameters in pattern, handling double quotes if any.
             infos = re.findall(r'"[^"]*"|[^"\'\s]+', pattern)
             # Now removing quotes.
-            [s.strip('"') for s in infos]
+            infos = [s.strip('"') for s in infos]
 
             infos.extend([None] * (4 - len(infos)))
             db, user, host, port = infos
@@ -2191,6 +2187,9 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
 
         return data, headers
 
+    def hide_headers(data, headers, **_):
+        return data, []
+
     def format_status(cur, status):
         # redshift does not return rowcount as part of status.
         # See https://github.com/dbcli/pgcli/issues/1320
@@ -2219,6 +2218,11 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
     if settings.column_date_formats:
         output_kwargs["preprocessors"] += (format_timestamps,)
 
+    if settings.tuples_only:
+        # Preprocessors such as align_decimals size their state by the number
+        # of headers, so the headers have to stay until they have all run.
+        output_kwargs["preprocessors"] += (hide_headers,)
+
     if table_format == "csv":
         # The default CSV dialect is "excel" which is not handling newline values correctly
         # Nevertheless, we want to keep on using "excel" on Windows since it uses '\r\n'
@@ -2232,7 +2236,7 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
         output.append(title)
 
     if cur:
-        headers = [] if settings.tuples_only else [case_function(x) for x in headers]
+        headers = [case_function(x) for x in headers]
         if max_width is not None:
             cur = list(cur)
         column_types = None
@@ -2253,7 +2257,7 @@ def format_output(title, cur, headers, status, settings, explain_mode=False):
             formatted = iter(formatted.splitlines())
         first_line = next(formatted)
         formatted = itertools.chain([first_line], formatted)
-        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line)) > max_width and headers:
+        if not explain_mode and not expanded and max_width and len(strip_ansi(first_line)) > max_width and not settings.tuples_only:
             formatted = formatter.format_output(
                 cur,
                 headers,

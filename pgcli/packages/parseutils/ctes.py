@@ -1,9 +1,11 @@
+from collections import namedtuple
+
 import sqlparse
 from sqlparse import parse
-from sqlparse.tokens import Keyword, CTE, DML
-from sqlparse.sql import Identifier, IdentifierList, Parenthesis
-from collections import namedtuple
-from .meta import TableMetadata, ColumnMetadata
+from sqlparse.sql import Function, Identifier, IdentifierList, Parenthesis
+from sqlparse.tokens import CTE, DML, Keyword
+
+from .meta import ColumnMetadata, TableMetadata
 
 sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
 sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
@@ -109,6 +111,12 @@ def get_cte_from_token(tok, pos0):
     stop_pos = start_pos + cte_len
 
     column_names = extract_column_names(parens)
+    _, func = tok.token_next_by(i=Function)
+    if func:
+        # A declared column list renames the leading columns only; any
+        # remaining column keeps the name from the CTE's query.
+        declared = tuple(t.get_name() for t in func.get_parameters())
+        column_names = declared + column_names[len(declared) :]
 
     return TableExpression(cte_name, column_names, start_pos, stop_pos)
 
@@ -120,13 +128,16 @@ def extract_column_names(parsed):
 
     if tok_val in ("insert", "update", "delete"):
         # Jump ahead to the RETURNING clause where the list of column names is
-        idx, tok = parsed.token_next_by(idx, (Keyword, "returning"))
+        idx, tok = parsed.token_next_by(m=(Keyword, "returning"), idx=idx)
     elif not tok_val == "select":
         # Must be invalid CTE
         return ()
 
-    # The next token should be either a column name, or a list of column names
+    # The next token should be either a column name, or a list of column names,
+    # possibly preceded by DISTINCT or ALL
     idx, tok = parsed.token_next(idx, skip_ws=True, skip_cm=True)
+    if tok and tok.ttype == Keyword and tok.value.upper() in ("DISTINCT", "ALL"):
+        idx, tok = parsed.token_next(idx, skip_ws=True, skip_cm=True)
     return tuple(t.get_name() for t in _identifiers(tok))
 
 

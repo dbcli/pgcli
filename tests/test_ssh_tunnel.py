@@ -1,12 +1,12 @@
 import os
-from unittest.mock import patch, MagicMock, ANY
+from unittest.mock import ANY, MagicMock, patch
 
-import pytest
-from configobj import ConfigObj
 from click.testing import CliRunner
+from configobj import ConfigObj
+import pytest
 from sshtunnel import SSHTunnelForwarder
 
-from pgcli.main import cli, PGCli
+from pgcli.main import PGCli, cli
 from pgcli.pgexecute import PGExecute
 
 
