@@ -24,10 +24,18 @@ To release a new version of the package:
    3. Input release title: the version number (without "v"), for example
       "4.7.0".
 
-   4. In the release notes, copy the corresponding section from
-      `changelog.rst`. Double-check the rendered text. Warning:
-      changelog is in reSTructuredText, release notes are in Markdown,
-      syntax is similar but not exactly compatible.
+   4. Use one of the following methods to create release notes:
+      
+      1. copy the corresponding section from `changelog.rst`, or
+      2. click "generate notes", and edit the list of changes to categorize the
+         PRs into features, bugfixes, or internal changes. This method has the
+         advantage of providing links to PRs. On the other hand, you'd want to
+         remove changes that are noisy and not public-facing, such as CI fixes, 
+         dependabot bumps, or changelog updates.
+      
+      Double-check the rendered text. Warning: changelog is in reSTructuredText,
+      release notes are in Markdown, the syntax is similar but not exactly compatible.
+
 
    5. No binary file to upload, default release label ("Latest"), no
       "discussion for this release".
