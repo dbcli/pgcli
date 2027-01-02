@@ -600,9 +600,24 @@ def test_date_time_types(executor):
         ).split("\n")[3]
         == "| 4713-01-01 00:00:00+00 BC |"
     )
-    assert (
-        run(executor, "SELECT (CAST('-123456789 days 12:23:56' AS interval))", join=True).split("\n")[3] == "| -123456789 days, 12:23:56 |"
-    )
+
+
+@dbtest
+@pytest.mark.parametrize(
+    "value, intervalstyle, expected",
+    [
+        ("-123456789 days 12:23:56", "postgres", "-123456789 days +12:23:56"),
+        ("1 month", "postgres", "1 mon"),
+        ("1 month -2 days 03:04:05.5", "postgres", "1 mon -2 days +03:04:05.5"),
+        ("12345 years", "postgres", "12345 years"),
+        ("0", "postgres_verbose", "@ 0"),
+        ("1 month", "iso_8601", "P1M"),
+    ],
+)
+def test_interval_is_shown_like_postgres_sends_it(executor, value, intervalstyle, expected):
+    run(executor, f"SET intervalstyle = {intervalstyle}")
+    row = run(executor, f"SELECT (CAST('{value}' AS interval))", join=True).split("\n")[3]
+    assert row.strip("| ") == expected
 
 
 @dbtest
