@@ -684,3 +684,9 @@ def test_set_schema(completer):
     text = "SET SCHEMA "
     result = get_result(completer, text)
     assert completions_to_set(result) == completions_to_set([schema("'blog'"), schema("'Custom'"), schema("'custom'"), schema("'public'")])
+
+
+@parametrize("completer", completers())
+@parametrize("text", ["using (", "create policy p on users using (", "create index i using ("])
+def test_using_without_a_table_does_not_crash(completer, text):
+    get_result(completer, text)
