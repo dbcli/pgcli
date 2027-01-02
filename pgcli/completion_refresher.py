@@ -10,7 +10,10 @@ class CompletionRefresher:
 
     def __init__(self):
         self._completer_thread = None
-        self._restart_refresh = threading.Event()
+        # Guards the hand-over between refresh() and the background thread.
+        self._lock = threading.Lock()
+        # Arguments of the last refresh requested while another one was running.
+        self._pending_args = None
 
     def refresh(self, executor, special, callbacks, history=None, settings=None):
         """
@@ -29,13 +32,17 @@ class CompletionRefresher:
             # do nothing
             return [(None, None, None, "Auto-completion refresh can't be started.")]
 
-        if self.is_refreshing():
-            self._restart_refresh.set()
-            return [(None, None, None, "Auto-completion refresh restarted.")]
-        else:
+        args = (executor, special, callbacks, history, settings)
+
+        with self._lock:
+            if self.is_refreshing():
+                self._pending_args = args
+                return [(None, None, None, "Auto-completion refresh restarted.")]
+
+            self._pending_args = None
             self._completer_thread = threading.Thread(
-                target=self._bg_refresh,
-                args=(executor, special, callbacks, history, settings),
+                target=self._run,
+                args=args,
                 name="completion_refresh",
             )
             self._completer_thread.daemon = True
@@ -43,9 +50,29 @@ class CompletionRefresher:
             return [(None, None, None, "Auto-completion refresh started in the background.")]
 
     def is_refreshing(self):
-        return self._completer_thread and self._completer_thread.is_alive()
+        thread = self._completer_thread
+        return thread is not None and thread.is_alive()
+
+    def _run(self, *args):
+        """Refresh until there is no request left that came in meanwhile."""
+        while True:
+            completed = self._bg_refresh(*args)
+
+            with self._lock:
+                pending_args, self._pending_args = self._pending_args, None
+                if pending_args is None:
+                    self._completer_thread = None
+                    return
+
+            if completed:
+                args = pending_args
+            else:
+                # Start over, but keep the callbacks and the history of the
+                # interrupted refresh, because it has not used them yet.
+                args = (pending_args[0], *args[1:])
 
     def _bg_refresh(self, pgexecute, special, callbacks, history=None, settings=None):
+        """Returns False if it was interrupted by a newer request."""
         settings = settings or {}
         completer = PGCompleter(smart_completion=True, pgspecial=special, settings=settings)
 
@@ -58,33 +85,28 @@ class CompletionRefresher:
         if callable(callbacks):
             callbacks = [callbacks]
 
-        while 1:
-            for refresher in self.refreshers.values():
-                refresher(completer, executor)
-                if self._restart_refresh.is_set():
-                    self._restart_refresh.clear()
-                    break
-            else:
-                # Break out of while loop if the for loop finishes natually
-                # without hitting the break statement.
+        completed = True
+        for refresher in self.refreshers.values():
+            refresher(completer, executor)
+            if self._pending_args is not None:
+                completed = False
                 break
 
-            # Start over the refresh from the beginning if the for loop hit the
-            # break statement.
-            continue
+        if completed:
+            # Load history into pgcompleter so it can learn user preferences
+            n_recent = 100
+            if history:
+                for recent in history.get_strings()[-n_recent:]:
+                    completer.extend_query_history(recent, is_init=True)
 
-        # Load history into pgcompleter so it can learn user preferences
-        n_recent = 100
-        if history:
-            for recent in history.get_strings()[-n_recent:]:
-                completer.extend_query_history(recent, is_init=True)
-
-        for callback in callbacks:
-            callback(completer)
+            for callback in callbacks:
+                callback(completer)
 
         if not settings.get("single_connection") and executor.conn:
             # close connection established with pgexecute.copy()
             executor.conn.close()
+
+        return completed
 
 
 def refresher(name, refreshers=CompletionRefresher.refreshers):

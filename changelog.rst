@@ -11,6 +11,11 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Fix completions for the wrong database after ``\c`` while a completion
+  refresh was still loading: the refresh started over with the connection to
+  the old database. A refresh requested just before the running one ended is
+  no longer lost either
+  ([issue 1691](https://github.com/dbcli/pgcli/issues/1691)).
 
 Internal:
 ----------
