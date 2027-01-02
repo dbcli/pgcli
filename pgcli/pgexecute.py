@@ -464,38 +464,40 @@ class PGExecute:
                 title = f"{title}\n{n.message_detail}"
 
         self.conn.add_notice_handler(handle_notices)
-
-        if self.is_virtual_database() and "show help" in split_sql.lower():
-            # see https://github.com/psycopg/psycopg/issues/303
-            # special case "show help" in pgbouncer
-            res = self.conn.pgconn.exec_(split_sql.encode())
-            return title, None, None, res.command_status.decode()
-
-        cur = self.conn.cursor()
-        # Read before execute(): while a COPY runs the status is ACTIVE either way.
-        outside_transaction = self.conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
         try:
-            cur.execute(split_sql)
-        except psycopg.ProgrammingError as e:
-            # psycopg rejects COPY ... TO STDOUT / FROM STDIN only after the
-            # server has started the COPY, which leaves the connection busy:
-            # every later query fails and pgcli thinks a transaction is ongoing.
-            if self.conn.info.transaction_status != psycopg.pq.TransactionStatus.ACTIVE:
-                raise
-            self._end_copy(cancel=outside_transaction)
-            raise psycopg.ProgrammingError("COPY to STDOUT or from STDIN is not supported, use \\copy instead") from e
+            if self.is_virtual_database() and "show help" in split_sql.lower():
+                # see https://github.com/psycopg/psycopg/issues/303
+                # special case "show help" in pgbouncer
+                res = self.conn.pgconn.exec_(split_sql.encode())
+                return title, None, None, res.command_status.decode()
 
-        # cur.description will be None for operations that do not return
-        # rows.
-        if cur.description:
-            headers = [x[0] for x in cur.description]
-            return title, cur, headers, cur.statusmessage
-        elif cur.protocol_error:
-            _logger.debug("Protocol error, unsupported command.")
-            return title, None, None, cur.protocol_message
-        else:
-            _logger.debug("No rows in result.")
-            return title, None, None, cur.statusmessage
+            cur = self.conn.cursor()
+            # Read before execute(): while a COPY runs the status is ACTIVE either way.
+            outside_transaction = self.conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+            try:
+                cur.execute(split_sql)
+            except psycopg.ProgrammingError as e:
+                # psycopg rejects COPY ... TO STDOUT / FROM STDIN only after the
+                # server has started the COPY, which leaves the connection busy:
+                # every later query fails and pgcli thinks a transaction is ongoing.
+                if self.conn.info.transaction_status != psycopg.pq.TransactionStatus.ACTIVE:
+                    raise
+                self._end_copy(cancel=outside_transaction)
+                raise psycopg.ProgrammingError("COPY to STDOUT or from STDIN is not supported, use \\copy instead") from e
+
+            # cur.description will be None for operations that do not return
+            # rows.
+            if cur.description:
+                headers = [x[0] for x in cur.description]
+                return title, cur, headers, cur.statusmessage
+            elif cur.protocol_error:
+                _logger.debug("Protocol error, unsupported command.")
+                return title, None, None, cur.protocol_message
+            else:
+                _logger.debug("No rows in result.")
+                return title, None, None, cur.statusmessage
+        finally:
+            self.conn.remove_notice_handler(handle_notices)
 
     def _end_copy(self, cancel):
         """Finish a COPY that was started by ``cursor.execute()``.

@@ -933,3 +933,70 @@ def test_virtual_database(executor):
     with patch.object(executor, "conn", virtual_connection):
         result = run(executor, "select 1")
         assert "Command not supported" in result
+
+
+def _make_notice_executor():
+    from types import SimpleNamespace
+
+    from pgcli.pgexecute import PGExecute
+
+    executor = PGExecute.__new__(PGExecute)
+    handlers = []
+
+    conn = MagicMock()
+    conn.add_notice_handler.side_effect = handlers.append
+    conn.remove_notice_handler.side_effect = handlers.remove
+    conn.info.transaction_status = psycopg.pq.TransactionStatus.IDLE
+
+    cur = MagicMock()
+    cur.description = None
+    cur.protocol_error = False
+    cur.statusmessage = "SELECT 1"
+    conn.cursor.return_value = cur
+
+    executor.conn = conn
+    executor.dbname = "testdb"
+    executor._is_virtual_database = False
+    return executor, conn, cur, handlers, SimpleNamespace
+
+
+def test_execute_normal_sql_removes_notice_handler_on_success():
+    executor, _conn, cur, handlers, ns = _make_notice_executor()
+
+    def emit_notice(_sql):
+        for h in list(handlers):
+            h(ns(message_primary="hello", message_detail=None))
+
+    cur.execute.side_effect = emit_notice
+    title1, *_ = executor.execute_normal_sql("SELECT 1")
+    title2, *_ = executor.execute_normal_sql("SELECT 2")
+
+    assert title1 == "\nhello"
+    assert title2 == "\nhello"
+    assert handlers == []
+
+
+def test_execute_normal_sql_removes_notice_handler_on_error():
+    executor, _conn, cur, handlers, _ns = _make_notice_executor()
+    cur.execute.side_effect = psycopg.ProgrammingError("boom")
+
+    with pytest.raises(psycopg.ProgrammingError):
+        executor.execute_normal_sql("SELECT bad")
+
+    assert handlers == []
+
+
+def test_execute_normal_sql_removes_notice_handler_on_virtual_show_help():
+    executor, conn, _cur, handlers, _ns = _make_notice_executor()
+    executor.dbname = "pgbouncer"
+    executor._is_virtual_database = True
+    res = MagicMock()
+    res.command_status = b"SHOW HELP"
+    conn.pgconn.exec_.return_value = res
+
+    _title, rows, headers, status = executor.execute_normal_sql("SHOW HELP")
+
+    assert rows is None
+    assert headers is None
+    assert status == "SHOW HELP"
+    assert handlers == []
