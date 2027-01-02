@@ -94,6 +94,6 @@ def skip_initial_comment(f_stream: TextIO) -> int:
             f_stream.seek(pos)
             break
         else:
-            pos += len(line)
+            pos = f_stream.tell()
             lines_skipped += 1
     return lines_skipped
