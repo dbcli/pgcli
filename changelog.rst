@@ -11,6 +11,8 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Keep the options of a view (such as ``security_invoker``) and its
+  ``WITH CHECK OPTION`` in ``\\ev``. Saving the view used to remove them.
 
 Internal:
 ----------
