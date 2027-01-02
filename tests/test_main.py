@@ -224,6 +224,19 @@ def test_format_array_output_expanded(executor):
     assert "\n".join(results) == "\n".join(expected)
 
 
+@pytest.mark.parametrize(
+    "settings",
+    [
+        OutputSettings(table_format="vertical"),
+        OutputSettings(table_format="psql", expanded=True, max_width=80),
+    ],
+)
+def test_format_output_empty_expanded_result(settings):
+    # Like a cursor, the iterator is truthy even when it has no rows.
+    output = format_output("Title", iter(()), ["id"], "SELECT 0", settings)
+    assert list(output) == ["Title", "SELECT 0"]
+
+
 def test_format_output_auto_expand():
     settings = OutputSettings(table_format="psql", dcmlfmt="d", floatfmt="g", max_width=100)
     table_results = format_output("Title", [("abc", "def")], ["head1", "head2"], "test status", settings)

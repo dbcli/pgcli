@@ -1,7 +1,10 @@
 Upcoming:
 =========
 
-(TBD)
+Bug fixes:
+----------
+* Show ``SELECT 0`` when a query returns no rows in expanded output or another
+  format without headers. Nothing was shown, and ``-c`` and ``-f`` skipped the rest.
 
 4.9.0 (2027-01-02)
 ==================
