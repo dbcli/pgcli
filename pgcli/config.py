@@ -32,7 +32,8 @@ def load_config(usr_cfg, def_cfg=None):
 
 def ensure_dir_exists(path):
     parent_dir = expanduser(dirname(path))
-    os.makedirs(parent_dir, exist_ok=True)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
 
 
 def write_default_config(source, destination, overwrite=False):

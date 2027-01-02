@@ -20,6 +20,11 @@ def test_ensure_existing_dir(tmpdir):
     ensure_dir_exists(rcfile)
 
 
+def test_ensure_relative_filename_in_cwd(tmpdir, monkeypatch):
+    monkeypatch.chdir(tmpdir)
+    ensure_dir_exists("pgcli.log")
+
+
 def test_ensure_other_create_error(tmpdir):
     subdir = tmpdir.join('subdir"')
     rcfile = subdir.join("rcfile")
