@@ -11,6 +11,8 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Read and write the casing file and the log file as UTF-8 instead of the
+  locale encoding, which broke non-ASCII identifiers and queries on Windows.
 
 Internal:
 ----------
