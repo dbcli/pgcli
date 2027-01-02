@@ -15,6 +15,9 @@ Bug fixes:
 Internal:
 ----------
 * Report the installed package version from distribution metadata.
+* Raise the ``cli_helpers`` requirement to 2.15.3, which fixes inferred
+  ``float`` and ``Decimal`` columns skipping number formatting and decimal
+  alignment; the ``-t`` alignment test of #1678 fails on 2.15.2.
 
 4.8.1 (2026-12-27)
 ==================
