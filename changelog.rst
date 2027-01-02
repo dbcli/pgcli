@@ -11,6 +11,10 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Fix the explain mode (F5) output: show index and hash conditions, describe CTE
+  scans and count their time once, say "Underestimated" when a query returns up
+  to ten times more rows than planned, and do not fail with "float division by
+  zero" on a plan that costs nothing, such as ``SELECT ... WHERE false``.
 
 Internal:
 ----------
