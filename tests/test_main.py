@@ -18,6 +18,7 @@ except ImportError:
 from collections import namedtuple
 
 from pgspecial.main import PAGER_ALWAYS, PAGER_LONG_OUTPUT, PAGER_OFF
+from pgspecial.namedqueries import NamedQueries
 from psycopg.conninfo import conninfo_to_dict
 from psycopg.pq import TransactionStatus
 from utils import dbtest, run
@@ -34,6 +35,7 @@ from pgcli.main import (
     notify_callback,
     obfuscate_process_password,
 )
+from pgcli.packages.parseutils import is_destructive
 from pgcli.pgexecute import PGExecute
 
 
@@ -979,6 +981,51 @@ def test_without_force_destructive_calls_confirmation(executor):
 
         # Verify that the command was attempted
         assert result is not None
+
+
+@dbtest
+@pytest.mark.parametrize(
+    "command",
+    [
+        r"\n cleanup",
+        r"\n+ cleanup;",
+        r"\n cleanup\G ;",
+        "\\n\n cleanup",
+        "-- tidy up\n\\n cleanup",
+        r"select 1; \n cleanup",
+        r"\i {sqlfile}",
+    ],
+)
+def test_destructive_named_query_asks_first(executor, tmp_path, command):
+    sqlfile = tmp_path / "cleanup.sql"
+    sqlfile.write_text("\\n cleanup\n")
+    cli = PGCli(pgexecute=executor, pgclirc_file=str(tmp_path / "rcfile"))
+    cli.destructive_warning = ["delete"]
+    run(executor, "create table t(a int); insert into t values (1)")
+
+    def decline(queries, keywords, alias, force):
+        return False if is_destructive(queries, keywords) else None
+
+    with (
+        mock.patch.object(NamedQueries.instance, "get", side_effect={"cleanup": "delete from t"}.get),
+        mock.patch("pgcli.main.confirm_destructive_query", side_effect=decline),
+    ):
+        cli.execute_command(command.format(sqlfile=sqlfile))
+
+    assert run(executor, "select * from t")[-1] == "SELECT 1"  # the row is still there
+
+
+@dbtest
+def test_named_query_does_not_hide_a_destructive_statement(executor):
+    cli = PGCli(pgexecute=executor)
+    cli.destructive_warning = ["delete"]
+    with (
+        mock.patch.object(NamedQueries.instance, "get", side_effect={"cleanup": "select ("}.get),
+        mock.patch("pgcli.main.confirm_destructive_query", return_value=False) as confirm,
+    ):
+        cli.execute_command(r"\n cleanup; delete from t")
+
+    assert is_destructive(confirm.call_args.args[0], ["delete"])
 
 
 def test_edit_named_query():

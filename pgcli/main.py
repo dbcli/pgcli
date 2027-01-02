@@ -7,6 +7,7 @@ import os
 import pathlib
 import platform
 import re
+import shlex
 import shutil
 import sys
 import threading
@@ -36,7 +37,7 @@ try:
 except ImportError:
     setproctitle = None
 import pgspecial as special
-from pgspecial.main import NO_QUERY, PAGER_LONG_OUTPUT, PAGER_OFF, PGSpecial
+from pgspecial.main import NO_QUERY, PAGER_LONG_OUTPUT, PAGER_OFF, PGSpecial, parse_special_command
 from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from prompt_toolkit.completion import DynamicCompleter, ThreadedCompleter
 from prompt_toolkit.cursor_shapes import ModalCursorShapeConfig
@@ -600,14 +601,15 @@ class PGCli:
             return [(None, None, None, str(e), "", False, True)]
 
         if self.destructive_warning:
+            checked = self._text_to_check(query)
             if (
                 self.destructive_statements_require_transaction
                 and not self.pgexecute.valid_transaction()
-                and is_destructive(query, self.destructive_warning)
+                and is_destructive(checked, self.destructive_warning)
             ):
                 message = "Destructive statements must be run within a transaction. Command execution stopped."
                 return [(None, None, None, message)]
-            destroy = confirm_destructive_query(query, self.destructive_warning, self.dsn_alias, self.force_destructive)
+            destroy = confirm_destructive_query(checked, self.destructive_warning, self.dsn_alias, self.force_destructive)
             if destroy is False:
                 message = "Wise choice. Command execution stopped."
                 return [(None, None, None, message)]
@@ -941,6 +943,31 @@ class PGCli:
             editor_command = special.editor_command(text)
         return text
 
+    def _text_to_check(self, text):
+        r"""
+        Return the SQL that the destructive warning should look at: text
+        itself, or the saved query if text runs a destructive named query
+        with \n <name>.
+        """
+        # Skip the slower check below when there is no \n command.
+        if not re.search(r"\\\+*n\W", text):
+            return text
+
+        # Split and clean up as PGExecute.run() does.
+        for statement in sqlparse.split(text.strip()):
+            sql = sqlparse.format(statement, strip_comments=True).strip().rstrip(";").strip()
+            command, _, pattern = parse_special_command(sql.removesuffix("\\G"))
+            if command != "\\n":
+                continue
+            try:
+                name = shlex.split(pattern)[0]
+            except (ValueError, IndexError):
+                continue  # no name to look up, the command reports it
+            query = NamedQueries.instance.get(name)
+            if isinstance(query, str) and is_destructive(query, self.destructive_warning):
+                return query
+        return text
+
     def execute_command(self, text, handle_closed_connection=True):
         logger = self.logger
 
@@ -948,14 +975,15 @@ class PGCli:
 
         try:
             if self.destructive_warning:
+                checked = self._text_to_check(text)
                 if (
                     self.destructive_statements_require_transaction
                     and not self.pgexecute.valid_transaction()
-                    and is_destructive(text, self.destructive_warning)
+                    and is_destructive(checked, self.destructive_warning)
                 ):
                     click.secho("Destructive statements must be run within a transaction.")
                     raise KeyboardInterrupt
-                destroy = confirm_destructive_query(text, self.destructive_warning, self.dsn_alias, self.force_destructive)
+                destroy = confirm_destructive_query(checked, self.destructive_warning, self.dsn_alias, self.force_destructive)
                 if destroy is False:
                     click.secho("Wise choice!")
                     raise KeyboardInterrupt

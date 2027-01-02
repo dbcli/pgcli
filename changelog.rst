@@ -11,6 +11,8 @@ Bug fixes:
   so that ``\\c "my db"`` looked for a database whose name includes the quotes.
 * Fix completion crashing on data-modifying CTEs with a ``RETURNING``
   clause, and extract column names from CTEs using ``SELECT DISTINCT``.
+* Warn before running a destructive named query (``\\n <name>``), as for the
+  same statement typed at the prompt (#1733).
 
 Internal:
 ----------
