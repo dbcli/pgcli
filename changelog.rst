@@ -1,10 +1,18 @@
-Upcoming
-========
+Upcoming:
+=========
 
 Bug fixes:
 ----------
 * Show ``SELECT 0`` when a query returns no rows in expanded output or another
   format without headers. Nothing was shown, and ``-c`` and ``-f`` skipped the rest.
+
+4.9.0 (2027-01-02)
+==================
+
+Bug fixes:
+----------
+* Remove per-query notice handler after ``execute_normal_sql()`` finishes so
+  handlers do not accumulate on the connection.
 * Speed up completion refresh when loading recent queries (#1721).
 * Keep multiline input open when a quoted identifier ends a line with a semicolon (#1719).
 * Fix ``\\c`` / ``\\connect`` keeping the double quotes around a quoted argument,
@@ -15,6 +23,9 @@ Bug fixes:
 Internal:
 ----------
 * Report the installed package version from distribution metadata.
+* Raise the ``cli_helpers`` requirement to 2.15.3, which fixes inferred
+  ``float`` and ``Decimal`` columns skipping number formatting and decimal
+  alignment; the ``-t`` alignment test of #1678 fails on 2.15.2.
 
 4.8.1 (2026-12-27)
 ==================
